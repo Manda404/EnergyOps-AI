@@ -1,0 +1,9 @@
+Station Connectivity Guide
+
+A station is considered offline when no heartbeat has been received for more than 15 minutes.
+First check site power, WAN router, cellular fallback and firewall rules. If multiple stations in
+the same region are offline, investigate regional network incidents before dispatching a technician.
+
+Connectivity status degraded means heartbeat exists but latency or packet loss may affect payment
+authorization.
+

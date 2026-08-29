@@ -1,0 +1,9 @@
+Terminal Operations Manual
+
+When a terminal is offline, verify the last heartbeat, local network link, SIM/router status and
+software version. If the terminal remains offline after network restoration, restart the payment
+application and confirm that the terminal sends a new heartbeat.
+
+For repeated transaction declines on one terminal, compare the terminal response codes with nearby
+terminals at the same station before replacing hardware.
+

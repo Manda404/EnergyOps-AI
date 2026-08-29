@@ -1,0 +1,11 @@
+Payment Gateway Error Codes
+
+RC-51 means insufficient funds or issuer refusal. For EnergyOps stations, the support team must
+verify whether declines are isolated to a card scheme or concentrated on one terminal.
+
+RC-91 means issuer or switch unavailable. If RC-91 grows across several terminals, check network
+connectivity, payment gateway status and recent deployments.
+
+RC-96 means system malfunction. The terminal must be restarted once, logs must be collected, and
+the incident should be escalated if errors continue for more than 10 minutes.
+

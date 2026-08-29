@@ -1,0 +1,9 @@
+Offline Settlement SOP
+
+Offline settlement is allowed only when the station has recovered connectivity and all locally
+queued transactions are visible in the terminal batch. The operator must trigger settlement,
+verify the batch total, and record the settlement confirmation in the incident notes.
+
+If settlement fails, do not retry more than twice. Escalate with terminal ID, station ID, batch
+amount, application version and timestamp.
+
