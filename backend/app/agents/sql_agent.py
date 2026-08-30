@@ -6,6 +6,12 @@ from typing import Any
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
+from backend.app.agents.prompts import (
+    SQL_REPAIR_HUMAN_PROMPT,
+    SQL_REPAIR_SYSTEM_PROMPT,
+    TEXT_TO_SQL_HUMAN_PROMPT,
+    TEXT_TO_SQL_SYSTEM_PROMPT,
+)
 from backend.app.agents.sql_catalog import SQL_SCHEMA_CONTEXT
 from backend.app.llm import LLMClient
 from backend.app.security.sql_validator import validate_readonly_sql
@@ -13,35 +19,15 @@ from backend.app.services.sql_service import SQLService
 
 TEXT_TO_SQL_PROMPT = ChatPromptTemplate.from_messages(
     [
-        (
-            "system",
-            "Tu es l'agent SQL EnergyOps-AI. Ta seule sortie doit etre une requete "
-            "PostgreSQL SELECT valide. N'ecris aucun commentaire, aucun markdown et aucune "
-            "explication. Utilise uniquement les tables autorisees du schema fourni. "
-            "Ajoute des jointures explicites vers stations quand la question mentionne "
-            "station, ville, departement ou region. Agrege les donnees quand la question "
-            "demande un nombre, un total, un taux, une repartition, une comparaison ou un "
-            "graphique.",
-        ),
-        (
-            "human",
-            "{schema_context}\n\nQuestion utilisateur:\n{question}\n\nSQL SELECT:",
-        ),
+        ("system", TEXT_TO_SQL_SYSTEM_PROMPT),
+        ("human", TEXT_TO_SQL_HUMAN_PROMPT),
     ]
 )
 
 REPAIR_PROMPT = ChatPromptTemplate.from_messages(
     [
-        (
-            "system",
-            "Corrige une requete SQL PostgreSQL pour EnergyOps-AI. Retourne uniquement une "
-            "requete SELECT read-only valide. Ne retourne aucun markdown.",
-        ),
-        (
-            "human",
-            "{schema_context}\n\nQuestion utilisateur:\n{question}\n\nSQL refuse:\n{sql}\n\n"
-            "Erreur de validation:\n{error}\n\nSQL SELECT corrige:",
-        ),
+        ("system", SQL_REPAIR_SYSTEM_PROMPT),
+        ("human", SQL_REPAIR_HUMAN_PROMPT),
     ]
 )
 

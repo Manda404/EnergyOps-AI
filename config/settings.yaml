@@ -74,8 +74,9 @@ llm:
 web_search:
   # Active le quatrieme agent pour les questions qui demandent une information externe ou recente.
   enabled: true
-  # Providers supportes: tavily, you, auto. "auto" choisit Tavily si la cle existe, sinon You.com.
-  provider: tavily
+  # Providers supportes: you, tavily, auto. "auto" choisit You.com si la cle existe.
+  # Tavily reste disponible dans le code, mais You.com est le provider actif pour le moment.
+  provider: you
 
 logging:
   # Niveau global du logger EnergyOps-AI: DEBUG, INFO, WARNING, ERROR.

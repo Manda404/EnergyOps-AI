@@ -2,6 +2,7 @@
 
 from pydantic import BaseModel
 
+from backend.app.agents.prompts import ROUTER_SYSTEM_PROMPT, ROUTER_USER_PROMPT_TEMPLATE
 from backend.app.llm import LLMClient
 
 
@@ -111,15 +112,11 @@ def _route_with_llm(
     web_search_enabled: bool,
 ) -> RouteDecision | None:
     """Ask the configured LLM to choose the specialist agents for a query."""
-    system = (
-        "Tu es le superviseur principal du projet EnergyOps-AI. "
-        "Classe la requête utilisateur vers les agents nécessaires. "
-        "Agents disponibles: rag=documentation/procédures/codes erreur; "
-        "sql=données PostgreSQL opérationnelles; analysis=KPI, tendances, comparaisons; "
-        "web=recherche internet uniquement si une information externe ou récente est demandée. "
-        "Réponds uniquement en JSON avec: intent, selected_agents, reasoning_summary."
+    user_prompt = ROUTER_USER_PROMPT_TEMPLATE.format(
+        web_search_enabled=str(web_search_enabled).lower(),
+        question=query,
     )
-    payload = llm_client.chat_json(system, query)
+    payload = llm_client.chat_json(ROUTER_SYSTEM_PROMPT, user_prompt)
     if not payload:
         return None
     selected = [

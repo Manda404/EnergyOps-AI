@@ -96,11 +96,11 @@ def test_you_search_payload_and_normalization(monkeypatch):
     assert response.results[0].snippet == "Contenu B"
 
 
-def test_auto_provider_prefers_tavily_when_available(monkeypatch):
-    """Auto mode should select Tavily first when both keys exist."""
+def test_auto_provider_prefers_you_when_available(monkeypatch):
+    """Auto mode should select You.com first when both keys exist."""
     monkeypatch.setattr(
-        "backend.app.services.web_search_service.WebSearchService._search_tavily",
-        lambda self, query, max_results: "tavily-called",
+        "backend.app.services.web_search_service.WebSearchService._search_you",
+        lambda self, query, max_results: "you-called",
     )
     settings = Settings(
         web_search_provider="auto",
@@ -108,4 +108,4 @@ def test_auto_provider_prefers_tavily_when_available(monkeypatch):
         you_api_key=SecretStr("test-you-key"),
     )
 
-    assert WebSearchService(settings).search("test") == "tavily-called"
+    assert WebSearchService(settings).search("test") == "you-called"

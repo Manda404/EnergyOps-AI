@@ -54,10 +54,10 @@ class WebSearchService:
 
     def _choose_available_provider(self) -> str:
         """Select the first provider with an available API key."""
-        if self.settings.tavily_api_key:
-            return "tavily"
         if self.settings.you_api_key:
             return "you"
+        if self.settings.tavily_api_key:
+            return "tavily"
         raise ValueError("Aucune clé API Tavily ou You.com n'est configurée.")
 
     def _search_tavily(self, query: str, max_results: int) -> WebSearchResponse:
@@ -146,7 +146,11 @@ class WebSearchService:
                     title=str(item.get("title") or item.get("name") or "Source web"),
                     url=str(item.get("url") or item.get("link") or ""),
                     snippet=self._clean_snippet(snippet),
-                    score=float(item["score"]) if isinstance(item.get("score"), int | float) else None,
+                    score=(
+                        float(item["score"])
+                        if isinstance(item.get("score"), int | float)
+                        else None
+                    ),
                 )
             )
         return normalized

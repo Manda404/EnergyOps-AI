@@ -4,6 +4,7 @@ from langgraph.graph import END, StateGraph
 from sqlalchemy.engine import Engine
 
 from backend.app.agents.analysis_agent import AnalysisAgent
+from backend.app.agents.prompts import SYNTHESIS_SYSTEM_PROMPT, SYNTHESIS_USER_PROMPT_TEMPLATE
 from backend.app.agents.rag_agent import RAGAgent
 from backend.app.agents.router import route_query
 from backend.app.agents.sql_agent import SQLAgent
@@ -14,8 +15,8 @@ from backend.app.core.settings import get_settings
 from backend.app.llm import LLMClient
 from backend.app.observability.langsmith import LangSmithObservability
 from backend.app.rag.vector_store import HybridRAGRetriever
-from backend.app.services.web_search_service import WebSearchService
 from backend.app.services.sql_service import SQLService
+from backend.app.services.web_search_service import WebSearchService
 
 
 class EnergyOpsGraph:
@@ -26,7 +27,7 @@ class EnergyOpsGraph:
         self.settings = get_settings()
         self.llm_client = LLMClient(self.settings)
         self.langsmith = LangSmithObservability(self.settings)
-        self.rag_agent = RAGAgent(vector_store)
+        self.rag_agent = RAGAgent(vector_store, self.llm_client)
         self.sql_agent = SQLAgent(SQLService(engine), self.llm_client)
         self.analysis_agent = AnalysisAgent(AnalysisService(engine))
         self.web_search_agent = WebSearchAgent(WebSearchService(self.settings))
@@ -157,10 +158,15 @@ class EnergyOpsGraph:
             parts.append("Je n'ai pas trouvé assez d'éléments pour répondre de façon fiable.")
         draft = "\n\n".join(parts)
         if self.settings.llm_synthesis_enabled:
+            errors = "\n".join(f"- {error}" for error in state.get("errors", []))
             synthesized = self.llm_client.chat(
-                "Tu synthétises les résultats des agents EnergyOps-AI en français, "
-                "de façon concise, opérationnelle et fidèle aux données fournies.",
-                f"Question: {state['user_query']}\n\nRésultats agents:\n{draft}",
+                SYNTHESIS_SYSTEM_PROMPT,
+                SYNTHESIS_USER_PROMPT_TEMPLATE.format(
+                    question=state["user_query"],
+                    selected_agents=", ".join(state.get("selected_agents", [])) or "aucun",
+                    agent_results=draft,
+                    errors=errors or "Aucune limite signalée.",
+                ),
             )
             if synthesized:
                 draft = synthesized
