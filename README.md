@@ -57,6 +57,13 @@ flowchart LR
   SYN --> API
 ```
 
+## Apercu Frontend
+
+L'interface met en avant le chat multi-agent, les actions d'ingestion, l'etat des services et les
+informations complementaires retournees par les agents.
+
+![Interface dashboard EnergyOps-AI](images/arch.png)
+
 ## Alignement EnergyOps-AI
 
 Le projet implemente une plateforme d'assistance EnergyOps-AI pour support technique combinant

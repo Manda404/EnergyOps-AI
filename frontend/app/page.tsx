@@ -80,6 +80,14 @@ type Message = {
   result?: ChatResponse;
 };
 
+type ServiceIssue = {
+  title: string;
+  summary: string;
+  action: string;
+  status: string;
+  details: string[];
+};
+
 type DocumentInfo = {
   document_id: string;
   filename: string;
@@ -205,7 +213,7 @@ export default function Home() {
             </div>
             <div>
               <h1>EnergyOps-AI</h1>
-              <p>station intelligence console</p>
+              <p>par Rostand Surel</p>
             </div>
           </div>
           <div className="session-meta">
@@ -301,7 +309,11 @@ export default function Home() {
 function Header({ view, health }: { view: View; health: Health | null }) {
   const [clock, setClock] = useState("");
   const copy = {
-    chat: ["Chat", "command center", "Assistant principal, RAG, SQL, analyse et recherche web."],
+    chat: [
+      "Chat",
+      "EnergyOps-AI",
+      "Assistant principal, RAG, SQL, analyse et recherche web.",
+    ],
     knowledge: ["Knowledge base", "document index", "PDF, procédures, codes erreur et documents station."],
     dashboard: ["Operations", "station analytics", "KPI carburant, incidents, paiements et interventions."],
     conversations: ["Conversations", "session history", "Sessions, traces et feedbacks enregistrés."],
@@ -325,7 +337,7 @@ function Header({ view, health }: { view: View; health: Health | null }) {
 
   return (
     <div className="topbar">
-      <div>
+      <div className="topbar-copy">
         <p className="eyebrow">
           <MessageSquareText size={15} />
           {copy[view][0]}
@@ -525,14 +537,19 @@ function ChatView({ onSystemRefresh }: { onSystemRefresh: () => Promise<void> })
         </section>
         <section className="panel inspector-panel">
           <div className="panel-header compact">
-            <h3 className="panel-title">Compléments</h3>
-            <Bot size={18} />
+            <h3 className="panel-title">
+              <ServerCog size={15} />
+              Trace agentique
+            </h3>
+            <span className={lastResult?.errors.length ? "rail-time warn" : "rail-time"}>
+              {lastResult ? (lastResult.errors.length ? "partiel" : "ok") : "idle"}
+            </span>
           </div>
           <div className="panel-body">
             {lastResult ? (
-              <ResponseMeta result={lastResult} />
+              <AgentTrace result={lastResult} />
             ) : (
-              <p className="empty">Aucun résultat exécuté.</p>
+              <p className="empty trace-empty">Envoyez une question pour voir le routage.</p>
             )}
           </div>
         </section>
@@ -555,11 +572,41 @@ function ChatMessage({ message }: { message: Message }) {
     return <div className="message user">{message.content}</div>;
   }
 
+  const serviceIssue = message.result ? getServiceIssue(message.result) : null;
+  const displayedContent = formatAssistantContent(message.content, serviceIssue);
+
   return (
     <div className="message assistant">
       <div className="message-label">EnergyOps-AI</div>
-      <div className="assistant-answer">{message.content}</div>
+      <div className="assistant-answer">{displayedContent}</div>
+      {serviceIssue && <ServiceIssueNotice issue={serviceIssue} />}
       {message.result && <InlineResultDetails result={message.result} />}
+    </div>
+  );
+}
+
+function ServiceIssueNotice({ issue }: { issue: ServiceIssue }) {
+  return (
+    <div className="service-notice" role="status">
+      <div className="service-notice-icon">
+        <AlertTriangle size={18} />
+      </div>
+      <div className="service-notice-content">
+        <div className="service-notice-heading">
+          <strong>{issue.title}</strong>
+          <span>{issue.status}</span>
+        </div>
+        <p>{issue.summary}</p>
+        <small>{issue.action}</small>
+        <details className="technical-details">
+          <summary>Détails techniques</summary>
+          <ul>
+            {issue.details.map((detail, index) => (
+              <li key={`${detail}-${index}`}>{detail}</li>
+            ))}
+          </ul>
+        </details>
+      </div>
     </div>
   );
 }
@@ -569,16 +616,20 @@ function InlineResultDetails({ result }: { result: ChatResponse }) {
     ? result.analysis_results.rows
     : result.sql_results;
   const chartRows = toChartRows(result);
+  const cleanedErrors = result.errors.map(cleanTechnicalDetail);
 
   return (
     <div className="inline-result">
       <ResponseMeta result={result} />
 
       {result.errors.length > 0 && (
-        <div className="inline-section">
-          <h4>Limites</h4>
-          <ul className="inline-list">
-            {result.errors.map((item, index) => (
+        <div className="inline-section diagnostics-section">
+          <h4>
+            <AlertTriangle size={14} />
+            Diagnostics
+          </h4>
+          <ul className="diagnostic-list">
+            {cleanedErrors.map((item, index) => (
               <li key={`${item}-${index}`}>{item}</li>
             ))}
           </ul>
@@ -682,6 +733,42 @@ function ResponseMeta({ result }: { result: ChatResponse }) {
         ))}
       </div>
       <span>{result.latency_ms} ms</span>
+    </div>
+  );
+}
+
+function AgentTrace({ result }: { result: ChatResponse }) {
+  const traceRows = [
+    ["Intent", result.intent],
+    ["Agents", result.selected_agents.join(" -> ") || "-"],
+    ["Latence", `${result.latency_ms} ms`],
+    ["SQL", result.sql_query ? "requête exécutée" : "non utilisé"],
+    ["Lignes", String(result.analysis_results?.rows?.length ?? result.sql_results.length)],
+    ["Sources", String(result.citations.length)],
+    ["Web", result.web_results?.provider ?? "non utilisé"],
+  ];
+  const status = result.errors.length ? "Exécution partielle" : "Exécution complète";
+
+  return (
+    <div className="agent-trace">
+      <div className={result.errors.length ? "trace-status degraded" : "trace-status ok"}>
+        <span>{status}</span>
+        <strong>{result.selected_agents.length} agent(s)</strong>
+      </div>
+      <div className="trace-grid">
+        {traceRows.map(([label, value]) => (
+          <div className="trace-row" key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      {result.errors.length > 0 && (
+        <div className="trace-warning">
+          <AlertTriangle size={14} />
+          <span>{result.errors.length} diagnostic(s) à consulter dans le message.</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -963,4 +1050,78 @@ function formatCell(value: unknown): string {
   if (value === null || value === undefined) return "-";
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
+}
+
+function getServiceIssue(result: ChatResponse): ServiceIssue | null {
+  if (!result.errors.length) return null;
+  const combined = result.errors.join(" ").toLowerCase();
+  const details = result.errors.map(cleanTechnicalDetail);
+
+  if (
+    combined.includes("hugging face") ||
+    combined.includes("api-inference.huggingface.co") ||
+    combined.includes("langchain chat model") ||
+    combined.includes("llm") ||
+    combined.includes("modèle") ||
+    combined.includes("modele")
+  ) {
+    return {
+      title: "Modèle LLM momentanément indisponible",
+      status: "mode dégradé",
+      summary:
+        "EnergyOps-AI n'a pas pu contacter le modèle configuré pour une partie du raisonnement.",
+      action:
+        "Les agents locaux restent actifs; vérifiez la clé, le réseau ou basculez de provider si besoin.",
+      details,
+    };
+  }
+
+  if (
+    combined.includes("you_api_key") ||
+    combined.includes("tavily_api_key") ||
+    combined.includes("recherche web") ||
+    combined.includes("web")
+  ) {
+    return {
+      title: "Recherche web indisponible",
+      status: "agent web en attente",
+      summary: "L'agent internet n'a pas pu récupérer de sources externes pour cette requête.",
+      action: "La réponse peut continuer avec les données internes, SQL et documentaires.",
+      details,
+    };
+  }
+
+  return {
+    title: "Réponse partielle",
+    status: "à vérifier",
+    summary: "Un agent a rencontré une limite pendant l'exécution de la requête.",
+    action: "Les résultats disponibles sont affichés; les diagnostics précisent la partie concernée.",
+    details,
+  };
+}
+
+function formatAssistantContent(content: string, issue: ServiceIssue | null): string {
+  if (!issue || !containsRawProviderError(content)) return content;
+  return (
+    "Je n'ai pas pu exécuter toute la chaîne multi-agent avec le modèle configuré. " +
+    "Les résultats disponibles restent affichés ci-dessous avec les diagnostics."
+  );
+}
+
+function containsRawProviderError(content: string): boolean {
+  const lowered = content.toLowerCase();
+  return (
+    lowered.includes("httpsconnectionpool") ||
+    lowered.includes("api-inference.huggingface.co") ||
+    lowered.includes("max retries exceeded") ||
+    lowered.includes("nameresolutionerror") ||
+    lowered.includes("failed to resolve")
+  );
+}
+
+function cleanTechnicalDetail(detail: string): string {
+  const compact = detail.replace(/\s+/g, " ").trim();
+  if (!compact) return "Erreur non renseignée.";
+  if (compact.length <= 260) return compact;
+  return `${compact.slice(0, 257).trim()}...`;
 }
