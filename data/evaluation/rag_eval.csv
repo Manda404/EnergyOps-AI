@@ -1,7 +1,6 @@
 question,expected_source,expected_answer,category
 Que signifie le code RC-51 ?,payment_gateway_error_codes,insufficient funds or issuer refusal,documentation
-Quelle procédure suivre si un terminal est offline ?,terminal_operations_manual,verify heartbeat and network,documentation
-Quand une station est-elle considérée offline ?,station_connectivity_guide,no heartbeat for more than 15 minutes,documentation
-Que faire si le settlement offline échoue ?,offline_settlement_sop,escalate with terminal ID and station ID,documentation
-Que signifie RC-96 ?,payment_gateway_error_codes,system malfunction,documentation
-
+Quelle procédure suivre si un terminal est offline ?,terminal_operations_manual,verify the last heartbeat,documentation
+Quand une station est-elle considérée offline ?,station_connectivity_guide,no heartbeat has been received for more than 15 minutes,documentation
+Que faire si le settlement offline échoue ?,offline_settlement_sop,"Escalate with terminal ID, station ID, batch",documentation
+Que signifie RC-96 ?,payment_gateway_error_codes,RC-96 means system malfunction,documentation

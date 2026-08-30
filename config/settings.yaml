@@ -1,0 +1,90 @@
+# EnergyOps-AI non-secret configuration.
+# Secrets and machine-specific overrides stay in .env.
+
+app:
+  name: EnergyOps-AI
+  env: local
+  api_v1_prefix: /api/v1
+  cors_origins: http://localhost:3000,http://127.0.0.1:3000
+
+postgres:
+  host: localhost
+  port: 5433
+  db: energyops
+  user: energyops
+
+mongodb:
+  uri: mongodb://localhost:27017
+  db: energyops
+
+redis:
+  url: redis://localhost:6379/0
+
+monitoring:
+  enabled: true
+  event_ttl_seconds: 86400
+
+langsmith:
+  enabled: true
+  project: EnergyOps-AI
+  endpoint: https://api.smith.langchain.com
+  tags:
+    - local
+    - energyops-ai
+
+elasticsearch:
+  url: http://localhost:9200
+  index_name: energyops-ai-documents
+  embedding_dimension: 384
+  request_timeout: 10
+
+paths:
+  sample_docs_path: data/sample_docs
+  synthetic_data_path: data/synthetic
+  vector_index_path: data/vector_store/faiss.index
+  vector_metadata_path: data/vector_store/metadata.json
+
+rag:
+  embedding_model: sentence-transformers/all-MiniLM-L6-v2
+  semantic_backend: elasticsearch
+  chunk_size: 900
+  chunk_overlap: 120
+  search_mode: hybrid
+  top_k: 4
+  sparse_weight: 0.45
+  dense_weight: 0.55
+  max_upload_mb: 10
+
+sql:
+  default_limit: 100
+  timeout_seconds: 5
+  # Active le vrai Text-to-SQL controle via le provider LLM configure.
+  # Envoie le schema metier et la question utilisateur au modele configure.
+  text_to_sql_enabled: true
+
+llm:
+  provider: huggingface
+  model: Qwen/Qwen2.5-7B-Instruct
+  router_enabled: true
+  synthesis_enabled: true
+  timeout_seconds: 30
+  model_question_answering: Qwen/Qwen2.5-7B-Instruct
+  model_reasoning: deepseek-ai/DeepSeek-V4-Pro
+
+web_search:
+  # Active le quatrieme agent pour les questions qui demandent une information externe ou recente.
+  enabled: true
+  # Providers supportes: tavily, you, auto. "auto" choisit Tavily si la cle existe, sinon You.com.
+  provider: tavily
+
+logging:
+  # Niveau global du logger EnergyOps-AI: DEBUG, INFO, WARNING, ERROR.
+  level: INFO
+  # Fichier principal ecrit par Loguru. Le dossier est cree automatiquement au demarrage.
+  file_path: logs/EnergyOps-AI.log
+  # Rotation automatique pour eviter un fichier trop volumineux en local.
+  rotation: 10 MB
+  # Conservation des anciens fichiers de log apres rotation.
+  retention: 14 days
+  # File d'ecriture asynchrone utile quand FastAPI traite plusieurs requetes.
+  enqueue: true

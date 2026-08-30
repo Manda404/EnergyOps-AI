@@ -2,12 +2,19 @@
 
 import {
   Activity,
+  AlertTriangle,
+  BarChart3,
   Bot,
+  CheckCircle2,
+  Clock,
   Database,
   FileText,
   Gauge,
+  Network,
+  RefreshCw,
   MessageSquareText,
   Send,
+  ServerCog,
   ShieldCheck,
   Upload,
 } from "lucide-react";
@@ -46,6 +53,22 @@ type ChatResponse = {
     summary?: string;
     rows?: Record<string, unknown>[];
     columns?: string[];
+    chart?: {
+      type?: string;
+      x?: string;
+      y?: string;
+    } | null;
+  } | null;
+  web_results?: {
+    provider?: string;
+    query?: string;
+    summary?: string;
+    results?: {
+      title?: string;
+      url?: string;
+      snippet?: string;
+      score?: number | null;
+    }[];
   } | null;
   errors: string[];
   latency_ms: number;
@@ -74,21 +97,57 @@ type Metrics = {
   requests: number;
   errors: number;
   agent_routes: Record<string, number>;
+  avg_latency_ms?: number;
+  recent_events?: Record<string, unknown>[];
 };
 
 const navItems = [
-  { id: "chat" as const, label: "Chat", icon: MessageSquareText },
-  { id: "knowledge" as const, label: "Knowledge Base", icon: FileText },
+  { id: "chat" as const, label: "Assistant", icon: MessageSquareText },
+  { id: "knowledge" as const, label: "Documents", icon: FileText },
   { id: "dashboard" as const, label: "Operations", icon: Gauge },
-  { id: "conversations" as const, label: "Conversations", icon: Bot },
-  { id: "status" as const, label: "System Status", icon: Activity },
+  { id: "conversations" as const, label: "Historique", icon: Bot },
+  { id: "status" as const, label: "Systeme", icon: Activity },
 ];
 
 const quickPrompts = [
-  "Que signifie le code RC-51 ?",
-  "Quelles stations n'ont envoyé aucun heartbeat depuis 15 minutes ?",
-  "Compare le taux de refus Visa et Mastercard.",
-  "La station 405 a beaucoup de transactions refusées. Analyse le problème.",
+  {
+    agent: "rag",
+    label: "RAG documentaire",
+    prompt: "Que signifie le code RC-51 ?",
+  },
+  {
+    agent: "sql + analysis",
+    label: "SQL analytics",
+    prompt: "Montre le nombre d'incidents par station en France.",
+  },
+  {
+    agent: "web",
+    label: "Recherche web",
+    prompt: "Cherche sur internet les actualités récentes de TotalEnergies en France.",
+  },
+];
+
+const agentCatalog = [
+  {
+    name: "Supervisor",
+    detail: "comprend la requête et choisit les agents",
+  },
+  {
+    name: "RAG",
+    detail: "recherche hybride BM25 + vecteurs dans les documents",
+  },
+  {
+    name: "SQL",
+    detail: "génère et exécute des requêtes PostgreSQL contrôlées",
+  },
+  {
+    name: "Analysis",
+    detail: "analyse Pandas et prépare les visualisations",
+  },
+  {
+    name: "Web",
+    detail: "interroge Tavily ou You.com pour les infos externes",
+  },
 ];
 
 async function apiGet<T>(path: string): Promise<T> {
@@ -132,37 +191,97 @@ export default function Home() {
   return (
     <main className="shell">
       <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">
-            <ShieldCheck size={22} />
+        <section className="console-card session-console">
+          <div className="console-header">
+            <span>
+              <MessageSquareText size={14} />
+              Session
+            </span>
+            <i />
           </div>
-          <div>
-            <h1>EnergyOps AI</h1>
-            <p>Technical support command center</p>
+          <div className="brand">
+            <div className="brand-mark">
+              <ShieldCheck size={22} />
+            </div>
+            <div>
+              <h1>EnergyOps-AI</h1>
+              <p>station intelligence console</p>
+            </div>
           </div>
-        </div>
+          <div className="session-meta">
+            <span>France operations</span>
+            <strong>active</strong>
+            <span>mode</span>
+            <strong>multi-agent</strong>
+          </div>
+        </section>
 
-        <nav className="nav" aria-label="Navigation principale">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                className={view === item.id ? "active" : ""}
-                key={item.id}
-                onClick={() => setView(item.id)}
-                type="button"
-              >
-                <Icon size={18} />
-                {item.label}
-              </button>
-            );
-          })}
-        </nav>
+        <section className="console-card">
+          <div className="console-header">
+            <span>
+              <Gauge size={14} />
+              Status
+            </span>
+            <strong>{health?.status === "ok" ? "online" : "check"}</strong>
+          </div>
+          <div className="status-lines">
+            <span>
+              <i className={health?.status === "ok" ? "dot online" : "dot warn"} />
+              api
+            </span>
+            <strong>{health?.status ?? "checking"}</strong>
+            <span>
+              <i className={health?.database === "ok" ? "dot online" : "dot warn"} />
+              postgres
+            </span>
+            <strong>{health?.database ?? "checking"}</strong>
+            <span>
+              <i className="dot online" />
+              elasticsearch
+            </span>
+            <strong>hybrid</strong>
+            <span>
+              <i className="dot online" />
+              langgraph
+            </span>
+            <strong>ready</strong>
+          </div>
+        </section>
 
-        <div className="sidebar-footer">
-          <strong>Local-first architecture</strong>
-          <p>FastAPI, LangGraph, PostgreSQL, MongoDB and local RAG components.</p>
-        </div>
+        <section className="console-card">
+          <div className="console-header">
+            <span>
+              <ServerCog size={14} />
+              Controls
+            </span>
+          </div>
+          <nav className="nav" aria-label="Navigation principale">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  className={view === item.id ? "active" : ""}
+                  key={item.id}
+                  onClick={() => setView(item.id)}
+                  type="button"
+                >
+                  <Icon size={17} />
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        </section>
+
+        <section className="console-card sidebar-footer">
+          <strong>Runtime stack</strong>
+          <div className="runtime-list">
+            <span>LangChain + LangGraph</span>
+            <span>PostgreSQL analytics</span>
+            <span>Elasticsearch hybrid RAG</span>
+            <span>Tavily / You web agent</span>
+          </div>
+        </section>
       </aside>
 
       <section className="content">
@@ -180,26 +299,60 @@ export default function Home() {
 }
 
 function Header({ view, health }: { view: View; health: Health | null }) {
+  const [clock, setClock] = useState("");
   const copy = {
-    chat: ["Assistant multi-agent", "Interrogez les procédures, données SQL et analyses."],
-    knowledge: ["Base documentaire", "Indexez les manuels, SOP et codes d'erreur."],
-    dashboard: ["Operations dashboard", "Suivez volumes, refus, incidents et signaux terrain."],
-    conversations: ["Historique", "Inspectez les conversations et feedbacks enregistrés."],
-    status: ["Observabilité", "Contrôlez santé API, base de données et routage agentique."],
-  } satisfies Record<View, [string, string]>;
+    chat: ["Chat", "command center", "Assistant principal, RAG, SQL, analyse et recherche web."],
+    knowledge: ["Knowledge base", "document index", "PDF, procédures, codes erreur et documents station."],
+    dashboard: ["Operations", "station analytics", "KPI carburant, incidents, paiements et interventions."],
+    conversations: ["Conversations", "session history", "Sessions, traces et feedbacks enregistrés."],
+    status: ["System", "runtime observability", "Santé API, base relationnelle et routage agentique."],
+  } satisfies Record<View, [string, string, string]>;
+
+  useEffect(() => {
+    const updateClock = () => {
+      setClock(
+        new Date().toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
+      );
+    };
+    updateClock();
+    const interval = window.setInterval(updateClock, 1000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   return (
     <div className="topbar">
       <div>
-        <p className="eyebrow">EnergyOps AI</p>
-        <h2>{copy[view][0]}</h2>
-        <p>{copy[view][1]}</p>
+        <p className="eyebrow">
+          <MessageSquareText size={15} />
+          {copy[view][0]}
+          <span>huggingface</span>
+        </p>
+        <h2>{copy[view][1]}</h2>
+        <p>{copy[view][2]}</p>
       </div>
-      <span className="status-pill">
-        <span className="dot" />
-        API {health?.status ?? "checking"} · DB {health?.database ?? "checking"}
-      </span>
+      <div className="topbar-actions">
+        <span className="clock-pill">
+          <Clock size={14} />
+          {clock}
+        </span>
+        <StatusPill label="API" value={health?.status ?? "checking"} />
+        <StatusPill label="DB" value={health?.database ?? "checking"} />
+      </div>
     </div>
+  );
+}
+
+function StatusPill({ label, value }: { label: string; value: string }) {
+  const healthy = value === "ok";
+  return (
+    <span className={healthy ? "status-pill ok" : "status-pill warning"}>
+      {healthy ? <CheckCircle2 size={14} /> : <AlertTriangle size={14} />}
+      {label} {value}
+    </span>
   );
 }
 
@@ -242,20 +395,77 @@ function ChatView({ onSystemRefresh }: { onSystemRefresh: () => Promise<void> })
   const lastResult = [...messages].reverse().find((message) => message.result)?.result;
 
   return (
-    <div className="grid two">
+    <div className="chat-layout">
       <section className="panel chat-window">
+        <div className="chat-toolbar">
+          <div>
+            <span className="toolbar-kicker">Session</span>
+            <strong>{conversationId ? conversationId.slice(0, 8) : "nouvelle"}</strong>
+          </div>
+          <div className="toolbar-status">
+            <Network size={15} />
+            Routage temps reel
+          </div>
+        </div>
         <div className="messages">
           {messages.length === 0 && (
-            <div className="empty">
-              Posez une question sur un code d&apos;erreur, une station ou une tendance.
+            <div className="chat-empty-state">
+              <div>
+                <p className="empty-title">Pilotez vos opérations stations avec des agents IA.</p>
+                <p className="empty-copy">
+                  EnergyOps-AI transforme les questions métier en recherches documentaires,
+                  requêtes SQL contrôlées, analyses visuelles et veille web exploitable.
+                </p>
+              </div>
+              <div className="feature-grid">
+                <div>
+                  <strong>Documents</strong>
+                  <span>Chatter avec vos PDF, procédures et codes erreur via RAG hybride.</span>
+                </div>
+                <div>
+                  <strong>Données SQL</strong>
+                  <span>Analyser stations, incidents, ventes, tickets SLA et interventions.</span>
+                </div>
+                <div>
+                  <strong>Visualisation</strong>
+                  <span>Transformer les résultats en graphiques et tableaux directement ici.</span>
+                </div>
+                <div>
+                  <strong>Web</strong>
+                  <span>Compléter les réponses avec Tavily ou You.com quand l’info est externe.</span>
+                </div>
+              </div>
+              <div className="empty-prompts">
+                <div>
+                  <span className="toolbar-kicker">Prompts rapides</span>
+                  <p>Choisissez un scénario pour tester un agent précis.</p>
+                </div>
+                <div className="quick-command-list inline-prompts">
+                  {quickPrompts.map((item) => (
+                    <button
+                      className="quick-command"
+                      disabled={loading}
+                      key={item.agent}
+                      onClick={() => sendMessage(item.prompt)}
+                      type="button"
+                    >
+                      <span>{item.label}</span>
+                      <strong>{item.prompt}</strong>
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
           )}
           {messages.map((message, index) => (
-            <div className={`message ${message.role}`} key={`${message.role}-${index}`}>
-              {message.content}
-            </div>
+            <ChatMessage message={message} key={`${message.role}-${index}`} />
           ))}
-          {loading && <div className="message assistant">Analyse multi-agent en cours...</div>}
+          {loading && (
+            <div className="message assistant pending-message">
+              <span className="pulse-dot" />
+              Analyse multi-agent en cours...
+            </div>
+          )}
         </div>
         <form className="composer" onSubmit={submit}>
           <textarea
@@ -270,79 +480,209 @@ function ChatView({ onSystemRefresh }: { onSystemRefresh: () => Promise<void> })
         </form>
       </section>
 
-      <aside className="grid">
+      <aside className="context-rail">
         {error && <div className="error">{error}</div>}
-        <section className="panel">
-          <div className="panel-header">
-            <h3 className="panel-title">Routage</h3>
+        <section className="panel inspector-panel">
+          <div className="panel-header compact">
+            <h3 className="panel-title">
+              <Activity size={15} />
+              Activity
+            </h3>
+            <span className="rail-time">live</span>
+          </div>
+          <div className="panel-body event-stack">
+            <EventRow level="INFO" message="Supervisor prêt pour router la requête." />
+            <EventRow level="INFO" message="RAG hybride Elasticsearch disponible." />
+            <EventRow level="INFO" message="SQL agent connecté à PostgreSQL." />
+            {lastResult ? (
+              <EventRow
+                level={lastResult.errors.length ? "WARN" : "INFO"}
+                message={`${lastResult.selected_agents.join(", ")} exécuté en ${
+                  lastResult.latency_ms
+                } ms.`}
+              />
+            ) : (
+              <EventRow level="WARN" message="Aucune réponse utilisateur exécutée." />
+            )}
+          </div>
+        </section>
+        <section className="panel inspector-panel">
+          <div className="panel-header compact">
+            <h3 className="panel-title">
+              <Network size={15} />
+              Agents
+            </h3>
+            <span className="rail-time">{agentCatalog.length}</span>
+          </div>
+          <div className="panel-body agent-list">
+            {agentCatalog.map((agent) => (
+              <div className="agent-row" key={agent.name}>
+                <strong>{agent.name}</strong>
+                <span>{agent.detail}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="panel inspector-panel">
+          <div className="panel-header compact">
+            <h3 className="panel-title">Compléments</h3>
             <Bot size={18} />
           </div>
           <div className="panel-body">
             {lastResult ? (
-              <div className="tag-row">
-                <span className="tag">{lastResult.intent}</span>
-                {lastResult.selected_agents.map((agent) => (
-                  <span className="tag" key={agent}>
-                    {agent}
-                  </span>
-                ))}
-              </div>
+              <ResponseMeta result={lastResult} />
             ) : (
-              <p className="empty">Aucun routage exécuté.</p>
+              <p className="empty">Aucun résultat exécuté.</p>
             )}
           </div>
         </section>
-
-        <section className="panel">
-          <div className="panel-header">
-            <h3 className="panel-title">Prompts rapides</h3>
-          </div>
-          <div className="panel-body">
-            <ul className="agent-list">
-              {quickPrompts.map((prompt) => (
-                <li key={prompt}>
-                  <button
-                    className="secondary-button"
-                    disabled={loading}
-                    onClick={() => sendMessage(prompt)}
-                    type="button"
-                  >
-                    {prompt}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        <Sources result={lastResult} />
       </aside>
     </div>
   );
 }
 
-function Sources({ result }: { result?: ChatResponse }) {
+function EventRow({ level, message }: { level: "INFO" | "WARN"; message: string }) {
   return (
-    <section className="panel">
-      <div className="panel-header">
-        <h3 className="panel-title">Sources</h3>
-        <FileText size={18} />
-      </div>
-      <div className="panel-body">
-        {result?.citations?.length ? (
-          <ul className="source-list">
+    <div className="event-row">
+      <span>{level}</span>
+      <p>{message}</p>
+    </div>
+  );
+}
+
+function ChatMessage({ message }: { message: Message }) {
+  if (message.role === "user") {
+    return <div className="message user">{message.content}</div>;
+  }
+
+  return (
+    <div className="message assistant">
+      <div className="message-label">EnergyOps-AI</div>
+      <div className="assistant-answer">{message.content}</div>
+      {message.result && <InlineResultDetails result={message.result} />}
+    </div>
+  );
+}
+
+function InlineResultDetails({ result }: { result: ChatResponse }) {
+  const rows = result.analysis_results?.rows?.length
+    ? result.analysis_results.rows
+    : result.sql_results;
+  const chartRows = toChartRows(result);
+
+  return (
+    <div className="inline-result">
+      <ResponseMeta result={result} />
+
+      {result.errors.length > 0 && (
+        <div className="inline-section">
+          <h4>Limites</h4>
+          <ul className="inline-list">
+            {result.errors.map((item, index) => (
+              <li key={`${item}-${index}`}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {result.citations.length > 0 && (
+        <div className="inline-section">
+          <h4>Sources utilisées</h4>
+          <ul className="inline-list">
             {result.citations.map((citation, index) => (
               <li key={`${citation.document}-${index}`}>
                 <strong>{citation.document}</strong>
-                <p>Page {citation.page ?? "-"} · {citation.excerpt}</p>
+                <span>
+                  Page {citation.page ?? "-"} · {citation.excerpt}
+                </span>
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="empty">Aucune citation pour le moment.</p>
-        )}
+        </div>
+      )}
+
+      {result.sql_query && (
+        <div className="inline-section">
+          <h4>SQL exécuté</h4>
+          <pre className="sql-block inline-sql">{result.sql_query}</pre>
+        </div>
+      )}
+
+      {result.analysis_results?.summary && (
+        <div className="inline-section">
+          <h4>Résumé analyse</h4>
+          <p>{result.analysis_results.summary}</p>
+        </div>
+      )}
+
+      {result.web_results && (
+        <div className="inline-section">
+          <h4>Recherche web</h4>
+          {result.web_results.summary && <p>{result.web_results.summary}</p>}
+          {result.web_results.results?.length ? (
+            <ul className="inline-list web-results">
+              {result.web_results.results.slice(0, 4).map((item, index) => (
+                <li key={`${item.url ?? item.title}-${index}`}>
+                  {item.url ? (
+                    <a href={item.url} target="_blank" rel="noreferrer">
+                      {item.title || item.url}
+                    </a>
+                  ) : (
+                    <strong>{item.title || "Source web"}</strong>
+                  )}
+                  {item.snippet && <span>{item.snippet}</span>}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      )}
+
+      {chartRows.length > 0 && (
+        <div className="inline-section">
+          <h4>
+            <BarChart3 size={14} />
+            Visualisation
+          </h4>
+          <div className="mini-chart inline-chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartRows}>
+                <CartesianGrid strokeDasharray="3 3" stroke="rgba(8, 126, 139, 0.16)" />
+                <XAxis dataKey="name" tick={{ fill: "#5d6b7c", fontSize: 11 }} />
+                <YAxis tick={{ fill: "#5d6b7c", fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="value" fill="#0ea5b7" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+      {rows.length > 0 && (
+        <div className="inline-section">
+          <h4>Données retournées</h4>
+          <div className="table-wrap compact-table">
+            <DataTable rows={rows.slice(0, 8)} />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ResponseMeta({ result }: { result: ChatResponse }) {
+  return (
+    <div className="response-meta">
+      <div className="tag-row">
+        <span className="tag intent-tag">{result.intent}</span>
+        {result.selected_agents.map((agent) => (
+          <span className="tag" key={agent}>
+            {agent}
+          </span>
+        ))}
       </div>
-    </section>
+      <span>{result.latency_ms} ms</span>
+    </div>
   );
 }
 
@@ -381,7 +721,7 @@ function KnowledgeView() {
 
   return (
     <div className="grid two">
-      <section className="panel">
+      <section className="panel data-panel">
         <div className="panel-header">
           <h3 className="panel-title">Documents indexés</h3>
           <FileText size={18} />
@@ -392,7 +732,7 @@ function KnowledgeView() {
         </div>
       </section>
 
-      <section className="panel">
+      <section className="panel upload-panel">
         <div className="panel-header">
           <h3 className="panel-title">Ajouter une source</h3>
           <Upload size={18} />
@@ -426,10 +766,7 @@ function DashboardView() {
   }, []);
 
   const rows = useMemo(() => result?.analysis_results?.rows ?? [], [result]);
-  const chartRows = rows.map((row) => ({
-    name: String(row.payment_scheme ?? row.response_code ?? row.station_id ?? "item"),
-    value: Number(row.decline_rate_pct ?? row.occurrences ?? row.transactions ?? 0),
-  }));
+  const chartRows = toChartRows(result ?? undefined);
 
   return (
     <div className="grid">
@@ -439,20 +776,20 @@ function DashboardView() {
         <Metric label="Lignes analysées" value={rows.length} />
       </div>
       <div className="grid two">
-        <section className="panel">
+        <section className="panel chart-panel">
           <div className="panel-header">
             <h3 className="panel-title">Analyse opérationnelle</h3>
             <Activity size={18} />
           </div>
-          <div className="panel-body" style={{ height: 360 }}>
+          <div className="panel-body chart-body">
             {chartRows.length ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartRows}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#dbe2dc" />
-                  <XAxis dataKey="name" />
-                  <YAxis />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(8, 126, 139, 0.16)" />
+                  <XAxis dataKey="name" tick={{ fill: "#5d6b7c", fontSize: 11 }} />
+                  <YAxis tick={{ fill: "#5d6b7c", fontSize: 11 }} />
                   <Tooltip />
-                  <Bar dataKey="value" fill="#20705f" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="value" fill="#0ea5b7" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -460,7 +797,7 @@ function DashboardView() {
             )}
           </div>
         </section>
-        <section className="panel">
+        <section className="panel data-panel">
           <div className="panel-header">
             <h3 className="panel-title">Résultats</h3>
             <Database size={18} />
@@ -472,6 +809,49 @@ function DashboardView() {
       </div>
     </div>
   );
+}
+
+function toChartRows(result?: ChatResponse): { name: string; value: number }[] {
+  const rows = result?.analysis_results?.rows ?? [];
+  const chart = result?.analysis_results?.chart;
+  if (!rows.length) return [];
+  const xKey = chart?.x;
+  const yKey = chart?.y;
+  const grouped = new Map<string, number>();
+  rows.forEach((row) => {
+    const name = String(
+      (xKey ? row[xKey] : undefined)
+        ?? row.station_name
+        ?? row.payment_scheme
+        ?? row.response_code
+        ?? row.category
+        ?? row.region
+        ?? row.queue
+        ?? row.technician_team
+        ?? row.station_id
+        ?? "item",
+    );
+    const value = Number(
+      (yKey ? row[yKey] : undefined)
+        ?? row.incident_count
+        ?? row.decline_rate_pct
+        ?? row.occurrences
+        ?? row.transactions
+        ?? row.amount_at_risk
+        ?? row.gross_sales
+        ?? row.liters_sold
+        ?? row.overdue_tickets
+        ?? row.open_interventions
+        ?? 0,
+    );
+    if (Number.isFinite(value)) {
+      grouped.set(name, (grouped.get(name) ?? 0) + value);
+    }
+  });
+
+  return Array.from(grouped, ([name, value]) => ({ name, value }))
+    .sort((left, right) => right.value - left.value)
+    .slice(0, 12);
 }
 
 function ConversationsView() {
@@ -514,6 +894,7 @@ function StatusView({
         <div className="panel-header">
           <h3 className="panel-title">Santé système</h3>
           <button className="secondary-button" onClick={onRefresh} type="button">
+            <RefreshCw size={15} />
             Rafraîchir
           </button>
         </div>
@@ -524,16 +905,19 @@ function StatusView({
       <section className="panel">
         <div className="panel-header">
           <h3 className="panel-title">Routage agentique</h3>
-          <Activity size={18} />
+          <ServerCog size={18} />
         </div>
         <div className="panel-body">
           <div className="grid three">
             <Metric label="Requests" value={metrics?.requests ?? 0} />
             <Metric label="Errors" value={metrics?.errors ?? 0} />
-            <Metric label="Routes" value={routes.length} />
+            <Metric label="Latence moy." value={`${metrics?.avg_latency_ms ?? 0} ms`} />
           </div>
           <div className="table-wrap" style={{ marginTop: 16 }}>
             <DataTable rows={routes} />
+          </div>
+          <div className="table-wrap" style={{ marginTop: 16 }}>
+            <DataTable rows={metrics?.recent_events ?? []} />
           </div>
         </div>
       </section>

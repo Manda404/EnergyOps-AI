@@ -1,3 +1,5 @@
+"""SQL safety validation for model-generated EnergyOps-AI queries."""
+
 from dataclasses import dataclass
 
 import sqlglot
@@ -21,21 +23,32 @@ FORBIDDEN_KEYWORDS = {
 ALLOWED_TABLES = {
     "stations",
     "transactions",
+    "fuel_sales",
     "terminals",
+    "pumps",
     "incidents",
+    "support_tickets",
+    "technician_interventions",
     "site_health",
+    "response_codes",
+    "network_events",
     "deployments",
+    "settlement_batches",
+    "alerts",
 }
 
 
 @dataclass(frozen=True)
 class SQLValidationResult:
+    """Result returned after validating a generated SQL statement."""
+
     valid: bool
     sql: str | None = None
     error: str | None = None
 
 
 def validate_readonly_sql(sql: str, default_limit: int = 100) -> SQLValidationResult:
+    """Allow only SELECT statements over the approved operational tables."""
     normalized = sql.strip().rstrip(";")
     upper = normalized.upper()
     if any(keyword in upper.split() for keyword in FORBIDDEN_KEYWORDS):
@@ -58,4 +71,3 @@ def validate_readonly_sql(sql: str, default_limit: int = 100) -> SQLValidationRe
         parsed = parsed.limit(default_limit)
 
     return SQLValidationResult(True, sql=parsed.sql(dialect="postgres"))
-

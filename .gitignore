@@ -1,6 +1,7 @@
 # Environment and secrets
 .env
 .env.*
+.env-olds
 !.env.example
 
 # Python
@@ -36,7 +37,8 @@ data/synthetic/*.csv
 
 # Logs
 *.log
-logs/
+logs/*
+!logs/.gitkeep
 
 # OS and editor files
 .DS_Store

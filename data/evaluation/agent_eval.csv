@@ -1,0 +1,7 @@
+question,expected_agents,category
+Que signifie le code RC-51 ?,rag,documentation
+Montre le nombre d'incidents par station en France,"sql|analysis",operations
+Montre les ventes carburant par région sur les dernières 72 heures,"sql|analysis",sales
+Quels tickets support sont hors SLA ?,"sql|analysis",support
+Montre les interventions terrain ouvertes par équipe,"sql|analysis",field_ops
+Cherche sur internet les dernières actualités paiement carburant,rag,web_disabled

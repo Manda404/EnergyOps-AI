@@ -1,12 +1,18 @@
-from backend.app.rag.vector_store import LocalVectorStore
+"""Documentation retrieval agent for EnergyOps-AI."""
+
+from backend.app.rag.vector_store import HybridRAGRetriever
 from backend.app.schemas.chat import Citation, RetrievedDocument
 
 
 class RAGAgent:
-    def __init__(self, vector_store: LocalVectorStore):
+    """Retrieve relevant indexed documents and format grounded citations."""
+
+    def __init__(self, vector_store: HybridRAGRetriever):
+        """Store the hybrid RAG retriever dependency."""
         self.vector_store = vector_store
 
     def run(self, question: str) -> tuple[str, list[RetrievedDocument], list[Citation]]:
+        """Search documentation and return an answer, retrieved chunks and citations."""
         docs = self.vector_store.search(question)
         if not docs:
             return (
@@ -31,4 +37,3 @@ class RAGAgent:
             "les données station/terminal avant escalade."
         )
         return answer, docs, citations
-

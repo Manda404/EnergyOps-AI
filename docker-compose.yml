@@ -1,4 +1,7 @@
 services:
+  # Base relationnelle metier.
+  # Stocke les stations, transactions, ventes carburant, incidents, tickets,
+  # interventions et autres donnees structurees interrogees par le SQL Agent.
   postgres:
     image: postgres:16
     environment:
@@ -6,9 +9,12 @@ services:
       POSTGRES_USER: energyops
       POSTGRES_PASSWORD: energyops_password
     ports:
-      - "5432:5432"
+      # Port local 5433 pour eviter les conflits avec un PostgreSQL local en 5432.
+      - "5433:5432"
     volumes:
+      # Donnees PostgreSQL persistantes entre deux redemarrages Docker.
       - postgres_data:/var/lib/postgresql/data
+      # Schema initialise automatiquement au premier demarrage du volume.
       - ./backend/app/database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U energyops -d energyops"]
@@ -16,11 +22,15 @@ services:
       timeout: 5s
       retries: 5
 
+  # Memoire conversationnelle.
+  # Stocke l'historique des conversations, messages assistant/utilisateur
+  # et feedbacks lorsque MongoDB est disponible.
   mongodb:
     image: mongo:7
     ports:
       - "27017:27017"
     volumes:
+      # Conversations et feedbacks persistants.
       - mongo_data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
@@ -28,11 +38,60 @@ services:
       timeout: 5s
       retries: 5
 
+  # Runtime event store.
+  # Redis garde les evenements recents du dashboard interne:
+  # derniers appels, routes agents, erreurs et latence.
+  # LangSmith reste l'outil de tracing detaille des agents/LLM.
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      # Persistance legere des evenements runtime entre redemarrages.
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Moteur de retrieval documentaire hybride.
+  # Elasticsearch gere a la fois le BM25 sparse et la recherche dense vectorielle
+  # pour les chunks PDF/TXT du RAG.
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+    environment:
+      # Mode local mono-noeud pour simplifier la demo et le developpement.
+      discovery.type: single-node
+      # Securite desactivee uniquement pour l'environnement local.
+      xpack.security.enabled: "false"
+      # Limite memoire JVM raisonnable pour une machine de developpement.
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+    volumes:
+      # Index RAG persistants: texte, metadata et embeddings dense_vector.
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # API FastAPI.
+  # Orchestre LangGraph, les agents RAG/SQL/Analysis/Web, le Text-to-SQL,
+  # le retrieval Elasticsearch, MongoDB, Redis et LangSmith.
   backend:
     build:
       context: .
       dockerfile: docker/backend.Dockerfile
-    env_file: .env.example
+    env_file: .env
+    environment:
+      # En Docker, les services se joignent par leur nom compose.
+      POSTGRES_HOST: postgres
+      MONGODB_URI: mongodb://mongodb:27017
+      REDIS_URL: redis://redis:6379/0
+      ELASTICSEARCH_URL: http://elasticsearch:9200
     ports:
       - "8000:8000"
     depends_on:
@@ -40,14 +99,24 @@ services:
         condition: service_healthy
       mongodb:
         condition: service_healthy
+      redis:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
     volumes:
+      # Donnees partagees avec l'hote: docs d'exemple, metadata locale,
+      # rapports d'evaluation et datasets synthetiques.
       - ./data:/app/data
 
+  # Interface Next.js.
+  # Permet de chatter avec les agents, uploader des documents et consulter
+  # les indicateurs runtime exposes par le backend.
   frontend:
     build:
       context: .
       dockerfile: docker/frontend.Dockerfile
     environment:
+      # Le navigateur de l'utilisateur appelle le backend expose sur localhost.
       NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
     ports:
       - "3000:3000"
@@ -55,5 +124,8 @@ services:
       - backend
 
 volumes:
+  # Volumes nommes pour conserver l'etat local des services de donnees.
   postgres_data:
   mongo_data:
+  redis_data:
+  elasticsearch_data:

@@ -1,0 +1,170 @@
+{
+  "generated_at": "2026-08-30T07:59:42.369878+00:00",
+  "rag": {
+    "metrics": {
+      "rag_hit_rate_at_k": 1.0,
+      "rag_mrr_at_k": 1.0,
+      "context_contains_expected_rate": 1.0,
+      "answer_contains_expected_rate": 0.6,
+      "cases": 5,
+      "top_k": 4
+    },
+    "details": [
+      {
+        "question": "Que signifie le code RC-51 ?",
+        "category": "documentation",
+        "expected_source": "payment_gateway_error_codes",
+        "retrieved_sources": [
+          "payment_gateway_error_codes.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quelle procédure suivre si un terminal est offline ?",
+        "category": "documentation",
+        "expected_source": "terminal_operations_manual",
+        "retrieved_sources": [
+          "terminal_operations_manual.txt",
+          "offline_settlement_sop.txt",
+          "station_connectivity_guide.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quand une station est-elle considérée offline ?",
+        "category": "documentation",
+        "expected_source": "station_connectivity_guide",
+        "retrieved_sources": [
+          "station_connectivity_guide.txt",
+          "offline_settlement_sop.txt",
+          "terminal_operations_manual.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Que faire si le settlement offline échoue ?",
+        "category": "documentation",
+        "expected_source": "offline_settlement_sop",
+        "retrieved_sources": [
+          "offline_settlement_sop.txt",
+          "station_connectivity_guide.txt",
+          "terminal_operations_manual.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": false
+      },
+      {
+        "question": "Que signifie RC-96 ?",
+        "category": "documentation",
+        "expected_source": "payment_gateway_error_codes",
+        "retrieved_sources": [
+          "payment_gateway_error_codes.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": false
+      }
+    ]
+  },
+  "agents": {
+    "metrics": {
+      "agent_exact_match_rate": 1.0,
+      "agent_contains_expected_rate": 1.0,
+      "cases": 6
+    },
+    "details": [
+      {
+        "question": "Que signifie le code RC-51 ?",
+        "category": "documentation",
+        "expected_agents": [
+          "rag"
+        ],
+        "selected_agents": [
+          "rag"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Montre le nombre d'incidents par station en France",
+        "category": "operations",
+        "expected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "selected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Montre les ventes carburant par région sur les dernières 72 heures",
+        "category": "sales",
+        "expected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "selected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Quels tickets support sont hors SLA ?",
+        "category": "support",
+        "expected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "selected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Montre les interventions terrain ouvertes par équipe",
+        "category": "field_ops",
+        "expected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "selected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Cherche sur internet les dernières actualités paiement carburant",
+        "category": "web_disabled",
+        "expected_agents": [
+          "rag"
+        ],
+        "selected_agents": [
+          "rag"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      }
+    ]
+  }
+}
