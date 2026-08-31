@@ -34,6 +34,7 @@ frontend/pnpm-debug.log*
 # Local generated data
 data/vector_store/
 data/synthetic/*.csv
+docs/TECTICA-FS-DA.docx
 
 # Logs
 *.log
