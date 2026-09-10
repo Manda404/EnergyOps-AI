@@ -1,4 +1,4 @@
-.PHONY: install test lint run-backend run-frontend seed smoke-chat evaluate docker-up
+.PHONY: install test lint run run-backend run-frontend seed smoke-chat evaluate docker-up docker-stop stop
 
 install:
 	.venv/bin/python -m pip install -e ".[dev]"
@@ -9,8 +9,10 @@ test:
 lint:
 	.venv/bin/ruff check backend/app backend/tests scripts
 
+run: docker-up
+
 run-backend:
-	.venv/bin/uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8000
+	.venv/bin/uvicorn backend.app.main:app --reload --host 0.0.0.0 --port 8002
 
 run-frontend:
 	cd frontend && npm run dev
@@ -26,3 +28,8 @@ evaluate:
 
 docker-up:
 	docker compose up --build
+
+docker-stop:
+	docker compose down
+
+stop: docker-stop

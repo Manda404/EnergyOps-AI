@@ -19,7 +19,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--live-url",
-        help="Optional running backend URL, for example http://localhost:8000.",
+        help="Optional running backend URL, for example http://localhost:8002.",
     )
     parser.add_argument(
         "--with-llm",

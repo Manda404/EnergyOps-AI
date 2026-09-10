@@ -93,7 +93,7 @@ services:
       REDIS_URL: redis://redis:6379/0
       ELASTICSEARCH_URL: http://elasticsearch:9200
     ports:
-      - "8000:8000"
+      - "8002:8002"
     depends_on:
       postgres:
         condition: service_healthy
@@ -117,9 +117,9 @@ services:
       dockerfile: docker/frontend.Dockerfile
     environment:
       # Le navigateur de l'utilisateur appelle le backend expose sur localhost.
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8002
     ports:
-      - "3000:3000"
+      - "3002:3002"
     depends_on:
       - backend
 

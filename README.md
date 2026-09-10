@@ -126,9 +126,9 @@ Dans un autre terminal:
 make run-frontend
 ```
 
-API: `http://localhost:8000/docs`
+API: `http://localhost:8002/docs`
 
-Frontend: `http://localhost:3000`
+Frontend: `http://localhost:3002`
 
 La configuration non sensible du projet est centralisee dans `config/settings.yaml`.
 Le fichier `.env` sert seulement aux secrets locaux et aux overrides specifiques a la machine.
@@ -165,8 +165,8 @@ docker compose up --build
 
 Services:
 
-- Backend FastAPI: `http://localhost:8000`
-- Frontend Next.js: `http://localhost:3000`
+- Backend FastAPI: `http://localhost:8002`
+- Frontend Next.js: `http://localhost:3002`
 - PostgreSQL: `localhost:5433`
 - MongoDB: `localhost:27017`
 - Redis: `localhost:6379`
@@ -241,7 +241,7 @@ Pour tester une question sans ouvrir le frontend:
 Pour tester contre un backend deja lance:
 
 ```bash
-.venv/bin/python scripts/smoke_chat.py --live-url http://localhost:8000 --message "Que signifie le code RC-51 ?"
+.venv/bin/python scripts/smoke_chat.py --live-url http://localhost:8002 --message "Que signifie le code RC-51 ?"
 ```
 
 Les tests couvrent deja:

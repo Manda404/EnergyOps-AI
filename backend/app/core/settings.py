@@ -113,7 +113,7 @@ class Settings(BaseSettings):
     app_name: str = "EnergyOps-AI"
     app_env: str = "local"
     api_v1_prefix: str = "/api/v1"
-    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    cors_origins: str = "http://localhost:3002,http://127.0.0.1:3002"
 
     postgres_host: str = "localhost"
     postgres_port: int = 5432
