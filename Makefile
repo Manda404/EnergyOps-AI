@@ -1,4 +1,4 @@
-.PHONY: install test lint run run-backend run-frontend seed smoke-chat evaluate docker-up docker-stop stop
+.PHONY: install test lint run run-backend run-frontend seed smoke-chat evaluate build docker-up docker-stop stop
 
 install:
 	.venv/bin/python -m pip install -e ".[dev]"
@@ -26,8 +26,12 @@ smoke-chat:
 evaluate:
 	.venv/bin/python scripts/evaluate_rag_and_agents.py
 
+# Starts existing images; run `make build` only after code or dependency changes
 docker-up:
-	docker compose up --build
+	docker compose up
+
+build:
+	docker compose build
 
 docker-stop:
 	docker compose down

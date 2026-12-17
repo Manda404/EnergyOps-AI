@@ -160,7 +160,8 @@ sont configures dans `config/settings.yaml`.
 
 ```bash
 cp .env.example .env
-docker compose up --build
+make build   # construit les images : la premiere fois, puis apres un changement de code ou de dependances
+make run     # demarre les conteneurs avec les images existantes, sans reconstruire
 ```
 
 Services:
