@@ -1,7 +1,21 @@
 question,expected_agents,category
 Que signifie le code RC-51 ?,rag,documentation
-Montre le nombre d'incidents par station en France,"sql|analysis",operations
-Montre les ventes carburant par région sur les dernières 72 heures,"sql|analysis",sales
-Quels tickets support sont hors SLA ?,"sql|analysis",support
-Montre les interventions terrain ouvertes par équipe,"sql|analysis",field_ops
-Cherche sur internet les dernières actualités paiement carburant,rag,web_disabled
+Quelle est la procédure pour forcer le settlement d'un batch hors ligne ?,rag,documentation
+Que faire quand une pompe ne démarre pas après un paiement accepté ?,rag,documentation
+Quel est le délai de réponse pour un incident P2 ?,rag,documentation
+Explique ce qu'est une carte flotte,rag,documentation
+Montre le statut des 5 dernières transactions de la station 4001,sql,donnees
+Liste les sites sans heartbeat depuis plus de 15 minutes,sql,donnees
+Quelle version de l'application est déployée sur les stations de la région Hauts-de-France ?,sql,donnees
+Quels terminaux ont encore une version inférieure à 4.0 ?,sql,donnees
+Quelles alertes sont ouvertes sur la station 4002 ?,sql,donnees
+Trace la tendance du volume de transactions Fleet Card sur les dernières 24 heures,sql|analysis,analyse
+Compare le taux de refus Visa et Mastercard,sql|analysis,analyse
+Montre le nombre d'incidents par station en France,sql|analysis,analyse
+Montre les ventes carburant par région sur les dernières 72 heures,sql|analysis,analyse
+Quels tickets support sont hors SLA ?,sql|analysis,analyse
+Montre les interventions terrain ouvertes par équipe,sql|analysis,analyse
+Y a-t-il une hausse anormale des refus RC-91 aujourd'hui ?,sql|analysis,analyse
+Le terminal 40011 est offline : quelle procédure suivre et depuis quand n'a-t-il plus de heartbeat ?,rag|sql,mixte
+Que signifie RC-57 et combien de transactions ont eu ce code cette semaine ?,rag|sql,mixte
+Cherche sur internet les dernières actualités paiement carburant,rag,web_desactive

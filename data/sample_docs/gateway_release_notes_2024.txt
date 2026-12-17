@@ -1,0 +1,15 @@
+Payment Gateway Release Notes - 2024 Gateway Update (version 4.2)
+
+This release supersedes all previous gateway manuals. Where this document and an older manual disagree, this document applies.
+
+Heartbeat
+Terminals now send a keep-alive heartbeat every 60 seconds. A site is flagged as missing heartbeat after 15 minutes without any keep-alive from its terminals.
+
+Timeouts and retries
+The authorization timeout is reduced to 25 seconds. For RC-91 (issuer or switch unavailable) the terminal retries automatically once after 10 seconds; it never retries RC-51 or RC-05.
+
+Security
+TLS 1.0 and TLS 1.1 are no longer accepted. Terminals running application version lower than 4.0 must be upgraded before connecting to the new gateway endpoint.
+
+Deployment
+The rollout is done region by region. The deployments table records the application version installed at each station; a region is considered complete when every station reports version 4.2 or higher.

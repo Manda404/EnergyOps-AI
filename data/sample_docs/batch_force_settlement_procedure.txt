@@ -1,0 +1,18 @@
+Batch Force Settlement Procedure
+
+Purpose
+This procedure explains how to force-settle a terminal batch that could not be settled automatically at the end of day, typically after a connectivity outage. It complements the Offline Settlement SOP.
+
+Prerequisites
+The station must be back online and the terminal must have sent a heartbeat in the last 5 minutes. Check that no transaction is still in progress on the pumps.
+
+Step-by-step
+Step 1: On the terminal, open the supervisor menu with the manager card.
+Step 2: Select Batch, then Batch Status, and write down the batch number and the batch total.
+Step 3: Select Force Settle. The terminal sends the stored offline transactions to the gateway.
+Step 4: Compare the settled total with the batch total written down at step 2.
+Step 5: If the totals match, print the settlement receipt and attach it to the incident.
+Step 6: If the totals do not match, do not settle again. Open a P2 incident for payment operations with the batch number and both totals.
+
+Limits
+A batch can be force-settled at most twice. Offline transactions older than 72 hours are rejected by the acquirer and must be recovered through the reconciliation team.

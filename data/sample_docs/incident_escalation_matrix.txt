@@ -1,0 +1,13 @@
+Incident Escalation Matrix
+
+Severity levels
+P1 Critical: card payments are unavailable on many stations or on the whole network. Response within 15 minutes, resolution target 4 hours. The on-call payment operations manager is called immediately.
+P2 High: one station cannot take card payments, or a batch cannot be settled. Response within 1 hour, resolution target 8 hours.
+P3 Medium: a single terminal or pump is degraded but the station can still take payments. Response within 4 hours, resolution target 2 business days.
+P4 Low: questions, documentation requests and cosmetic issues. Resolution target 5 business days.
+
+Support levels
+Level 1 support agents handle known response codes and standard procedures. Level 2 technical support handles connectivity, terminals and settlement problems. Level 3 is the gateway vendor, contacted only by Level 2.
+
+Information to provide when escalating
+Station ID, terminal ID, response codes observed, time of first occurrence, application version and actions already performed.

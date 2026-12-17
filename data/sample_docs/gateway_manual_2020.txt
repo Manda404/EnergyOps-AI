@@ -1,0 +1,15 @@
+Payment Gateway Operations Manual - 2020 Edition
+
+Legacy document kept for reference. Some rules were replaced by later gateway updates.
+
+Heartbeat
+Terminals send a heartbeat every 5 minutes. A site is considered disconnected after 30 minutes without heartbeat.
+
+Timeouts
+The authorization timeout is 45 seconds. Terminals retry any refused authorization up to three times.
+
+Security
+The gateway accepts TLS 1.0 and above.
+
+Software
+Terminal application versions 3.x are supported. Updates are installed manually by field technicians during maintenance visits.

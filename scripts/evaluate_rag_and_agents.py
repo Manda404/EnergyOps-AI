@@ -12,29 +12,31 @@ from backend.app.evaluation.agent_evaluator import (
     AgentRoutingEvaluationCase,
     AgentRoutingEvaluator,
 )
-from backend.app.evaluation.rag_evaluator import RAGEvaluationCase, RAGRetrievalEvaluator
-from backend.app.rag.vector_store import HybridRAGRetriever
+from backend.app.evaluation.rag_evaluator import (
+    RAGEvaluationCase,
+    RAGRetrievalEvaluator,
+    build_evaluation_retriever,
+)
+
+SEARCH_MODES = ("sparse", "dense", "hybrid")
 
 
 def main() -> None:
     """Load evaluation datasets, run evaluators and write a JSON report."""
     settings = get_settings()
-    vector_store = HybridRAGRetriever(
-        settings.vector_metadata_path,
-        embedding_model=settings.embedding_model,
-        semantic_backend="local",
-        search_mode="sparse",
-        sparse_weight=settings.rag_sparse_weight,
-        dense_weight=settings.rag_dense_weight,
-        default_top_k=settings.rag_top_k,
-        chunk_size=settings.chunk_size,
-        chunk_overlap=settings.chunk_overlap,
-    )
+    rag_cases = _load_rag_cases(Path("data/evaluation/rag_eval.csv"))
+    # Same corpus and questions for each mode, so the table shows what hybrid fusion adds.
+    rag_by_mode = {
+        mode: RAGRetrievalEvaluator(
+            build_evaluation_retriever(settings, mode), top_k=settings.rag_top_k
+        ).evaluate_cases(rag_cases)
+        for mode in SEARCH_MODES
+    }
     report = {
         "generated_at": datetime.now(UTC).isoformat(),
-        "rag": RAGRetrievalEvaluator(vector_store, top_k=settings.rag_top_k).evaluate_cases(
-            _load_rag_cases(Path("data/evaluation/rag_eval.csv"))
-        ),
+        "rag_search_mode": settings.rag_search_mode,
+        "rag": rag_by_mode[settings.rag_search_mode],
+        "rag_by_mode": {mode: result["metrics"] for mode, result in rag_by_mode.items()},
         "agents": AgentRoutingEvaluator().evaluate_cases(
             _load_agent_cases(Path("data/evaluation/agent_eval.csv"))
         ),
@@ -43,7 +45,7 @@ def main() -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     output_path = output_dir / "latest_evaluation.json"
     output_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(json.dumps(report["rag"]["metrics"], indent=2))
+    print(json.dumps(report["rag_by_mode"], indent=2))
     print(json.dumps(report["agents"]["metrics"], indent=2))
     print(f"Wrote {output_path}")
 

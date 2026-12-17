@@ -207,6 +207,11 @@ class HybridRAGRetriever:
         embeddings = model.encode(texts, normalize_embeddings=True)
         return np.asarray(embeddings, dtype=float)
 
+    @property
+    def dense_available(self) -> bool:
+        """Whether the embedding model loads, i.e. dense and hybrid modes really use vectors."""
+        return self._get_embedding_backend() is not None
+
     def _get_embedding_backend(self) -> Any | None:
         """Load the local embedding model lazily."""
         if self._embedding_backend is not None:

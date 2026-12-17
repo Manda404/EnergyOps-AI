@@ -1,0 +1,16 @@
+Heartbeat Monitoring Runbook
+
+Purpose
+This runbook is used by Level 2 technical support to detect and handle connectivity outages across the station network.
+
+Detection
+The monitoring job reads the site_health table every minute. A site whose latest heartbeat is older than 15 minutes is listed as missing keep-alive. A site with a recent heartbeat but packet loss above 5 percent or latency above 800 ms is flagged as degraded.
+
+Triage
+If a single site is missing keep-alive, call the station manager and check power and the WAN router. If three or more sites in the same region are missing keep-alive at the same time, treat it as a regional network incident and contact the network provider before dispatching any technician.
+
+Escalation
+Open a P2 incident when one site is offline for more than 30 minutes during opening hours. Open a P1 incident when ten or more sites are offline at the same time, because card payments are blocked for a significant part of the network.
+
+Closure
+Close the incident only after every affected site has sent at least three consecutive heartbeats and has processed one approved transaction.

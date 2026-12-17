@@ -1,0 +1,15 @@
+Fleet Card Processing Guide
+
+Fleet cards are issued to companies for their vehicles and drivers. They follow the Fleet Card scheme and are processed by the same payment gateway as bank cards, with extra prompts and controls.
+
+Prompts at the pump
+A fleet card transaction always asks for a PIN, then the driver ID, then the vehicle odometer reading. If the odometer reading is lower than the previous one recorded for the vehicle, the transaction is refused locally before reaching the gateway.
+
+Product restrictions
+Each fleet contract defines which products a card may buy: diesel only, all fuels, or fuel plus shop items. If a driver selects a product that is not allowed, the gateway returns RC-57. The attendant should tell the driver which products are permitted rather than retrying.
+
+Amount limits
+Fleet contracts set a per-transaction limit and a daily limit. When a limit is reached the gateway returns RC-61. Only the fleet manager can change limits, from the fleet management portal; station staff cannot override them.
+
+Volume monitoring
+Fleet Card traffic is concentrated on weekday mornings and on motorway stations. A drop of more than 30 percent of Fleet Card volume compared with the same hour of the previous week should be reported to the payment operations team, as it often follows a gateway or terminal software update.

@@ -28,6 +28,41 @@ class AgentRoutingEvaluationResult:
     contains_expected_agents: bool
 
 
+def routing_classification_metrics(details: list[AgentRoutingEvaluationResult]) -> dict:
+    """Micro precision/recall/F1 over agent selections, plus the same per agent.
+
+    Routing is multi-label: precision drops when the supervisor calls agents it does not
+    need (cost, latency, noisy answers); recall drops when it misses a needed one.
+    """
+
+    def scores(tp: int, fp: int, fn: int) -> dict[str, float]:
+        precision = tp / (tp + fp) if tp + fp else 0.0
+        recall = tp / (tp + fn) if tp + fn else 0.0
+        f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+        return {
+            "precision": round(precision, 4),
+            "recall": round(recall, 4),
+            "f1": round(f1, 4),
+            "support": tp + fn,
+        }
+
+    agents = sorted({a for d in details for a in [*d.expected_agents, *d.selected_agents]})
+    counts = {agent: [0, 0, 0] for agent in agents}
+    for item in details:
+        expected, selected = set(item.expected_agents), set(item.selected_agents)
+        for agent in agents:
+            counts[agent][0] += agent in expected and agent in selected
+            counts[agent][1] += agent in selected and agent not in expected
+            counts[agent][2] += agent in expected and agent not in selected
+    micro = scores(*(sum(c[i] for c in counts.values()) for i in range(3)))
+    return {
+        "agent_micro_precision": micro["precision"],
+        "agent_micro_recall": micro["recall"],
+        "agent_micro_f1": micro["f1"],
+        "per_agent": {agent: scores(*c) for agent, c in counts.items()},
+    }
+
+
 class AgentRoutingEvaluator:
     """Evaluate whether the supervisor selects the expected specialist agents."""
 
@@ -37,6 +72,7 @@ class AgentRoutingEvaluator:
         count = len(details) or 1
         return {
             "metrics": {
+                **routing_classification_metrics(details),
                 "agent_exact_match_rate": round(
                     sum(item.exact_match for item in details) / count,
                     4,

@@ -1,88 +1,734 @@
 {
-  "generated_at": "2026-08-30T07:59:42.369878+00:00",
+  "generated_at": "2026-12-17T16:25:25.542089+00:00",
+  "rag_search_mode": "hybrid",
   "rag": {
     "metrics": {
       "rag_hit_rate_at_k": 1.0,
-      "rag_mrr_at_k": 1.0,
+      "rag_mrr_at_k": 0.8431,
+      "rag_precision_at_k": 0.4706,
+      "rag_recall_at_k": 0.9755,
+      "rag_map_at_k": 0.8137,
+      "rag_ndcg_at_k": 0.864,
       "context_contains_expected_rate": 1.0,
-      "answer_contains_expected_rate": 0.6,
-      "cases": 5,
+      "answer_contains_expected_rate": 1.0,
+      "cases": 34,
       "top_k": 4
     },
     "details": [
       {
         "question": "Que signifie le code RC-51 ?",
-        "category": "documentation",
+        "category": "code_erreur",
         "expected_source": "payment_gateway_error_codes",
         "retrieved_sources": [
-          "payment_gateway_error_codes.txt"
+          "payment_gateway_error_codes.txt",
+          "card_decline_codes_extended.txt",
+          "card_decline_codes_extended.txt",
+          "gateway_release_notes_2024.txt"
         ],
         "hit_at_k": true,
         "reciprocal_rank": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
         "context_contains_expected_text": true,
         "answer_contains_expected_text": true
       },
       {
-        "question": "Quelle procédure suivre si un terminal est offline ?",
-        "category": "documentation",
-        "expected_source": "terminal_operations_manual",
+        "question": "Que signifie RC-96 ?",
+        "category": "code_erreur",
+        "expected_source": "payment_gateway_error_codes",
         "retrieved_sources": [
-          "terminal_operations_manual.txt",
+          "payment_gateway_error_codes.txt",
+          "card_decline_codes_extended.txt",
+          "card_decline_codes_extended.txt",
+          "fleet_card_processing_guide.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Que veut dire un RC-91 qui augmente sur plusieurs terminaux ?",
+        "category": "code_erreur",
+        "expected_source": "payment_gateway_error_codes|gateway_release_notes_2024",
+        "retrieved_sources": [
+          "payment_gateway_error_codes.txt",
+          "card_decline_codes_extended.txt",
+          "gateway_release_notes_2024.txt",
+          "card_decline_codes_extended.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 0.8333,
+        "ndcg_at_k": 0.9197,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quel code réponse correspond à un code PIN incorrect ?",
+        "category": "code_erreur",
+        "expected_source": "card_decline_codes_extended",
+        "retrieved_sources": [
+          "card_decline_codes_extended.txt",
+          "card_decline_codes_extended.txt",
+          "payment_gateway_error_codes.txt",
+          "incident_escalation_matrix.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Que signifie RC-57 pour une carte flotte ?",
+        "category": "code_erreur",
+        "expected_source": "card_decline_codes_extended|fleet_card_processing_guide",
+        "retrieved_sources": [
+          "fleet_card_processing_guide.txt",
+          "card_decline_codes_extended.txt",
+          "payment_gateway_error_codes.txt",
+          "fleet_card_processing_guide.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.75,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Que signifie le code RC-14 ?",
+        "category": "code_erreur",
+        "expected_source": "card_decline_codes_extended",
+        "retrieved_sources": [
+          "payment_gateway_error_codes.txt",
+          "card_decline_codes_extended.txt",
+          "card_decline_codes_extended.txt",
+          "fleet_card_processing_guide.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.5,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 0.5,
+        "ndcg_at_k": 0.6309,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Le client présente une carte expirée : quel code et que faire ?",
+        "category": "code_erreur",
+        "expected_source": "card_decline_codes_extended",
+        "retrieved_sources": [
+          "card_decline_codes_extended.txt",
+          "card_decline_codes_extended.txt",
+          "pump_controller_troubleshooting.txt",
+          "incident_escalation_matrix.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Que signifie RC-05 ?",
+        "category": "code_erreur",
+        "expected_source": "card_decline_codes_extended",
+        "retrieved_sources": [
+          "payment_gateway_error_codes.txt",
+          "card_decline_codes_extended.txt",
+          "gateway_release_notes_2024.txt",
+          "card_decline_codes_extended.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.5,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 0.5,
+        "ndcg_at_k": 0.6309,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "What does RC-61 mean?",
+        "category": "code_erreur",
+        "expected_source": "card_decline_codes_extended|fleet_card_processing_guide",
+        "retrieved_sources": [
+          "payment_gateway_error_codes.txt",
+          "card_decline_codes_extended.txt",
+          "fleet_card_processing_guide.txt",
+          "card_decline_codes_extended.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.5,
+        "precision_at_k": 0.75,
+        "recall_at_k": 1.0,
+        "average_precision": 0.5833,
+        "ndcg_at_k": 0.6934,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "La carte du client est bloquée après trop d'essais de PIN : que faire ?",
+        "category": "paraphrase",
+        "expected_source": "card_decline_codes_extended",
+        "retrieved_sources": [
+          "card_decline_codes_extended.txt",
+          "card_decline_codes_extended.txt",
+          "fleet_card_processing_guide.txt",
+          "pump_controller_troubleshooting.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quelle est la procédure pour forcer le settlement d'un batch hors ligne ?",
+        "category": "procedure",
+        "expected_source": "batch_force_settlement_procedure|offline_settlement_sop",
+        "retrieved_sources": [
           "offline_settlement_sop.txt",
-          "station_connectivity_guide.txt"
+          "batch_force_settlement_procedure.txt",
+          "batch_force_settlement_procedure.txt",
+          "incident_escalation_matrix.txt"
         ],
         "hit_at_k": true,
         "reciprocal_rank": 1.0,
+        "precision_at_k": 0.75,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
         "context_contains_expected_text": true,
         "answer_contains_expected_text": true
       },
       {
-        "question": "Quand une station est-elle considérée offline ?",
-        "category": "documentation",
-        "expected_source": "station_connectivity_guide",
+        "question": "How do I force-settle a batch offline?",
+        "category": "procedure",
+        "expected_source": "batch_force_settlement_procedure|offline_settlement_sop",
         "retrieved_sources": [
-          "station_connectivity_guide.txt",
+          "batch_force_settlement_procedure.txt",
+          "batch_force_settlement_procedure.txt",
           "offline_settlement_sop.txt",
           "terminal_operations_manual.txt"
         ],
         "hit_at_k": true,
         "reciprocal_rank": 1.0,
+        "precision_at_k": 0.75,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Combien de fois peut-on forcer le settlement d'un batch ?",
+        "category": "procedure",
+        "expected_source": "batch_force_settlement_procedure|offline_settlement_sop",
+        "retrieved_sources": [
+          "batch_force_settlement_procedure.txt",
+          "offline_settlement_sop.txt",
+          "batch_force_settlement_procedure.txt",
+          "incident_escalation_matrix.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.75,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Les totaux du batch ne correspondent pas après le settlement : que faire ?",
+        "category": "procedure",
+        "expected_source": "batch_force_settlement_procedure",
+        "retrieved_sources": [
+          "offline_settlement_sop.txt",
+          "batch_force_settlement_procedure.txt",
+          "batch_force_settlement_procedure.txt",
+          "incident_escalation_matrix.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.5,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 0.5,
+        "ndcg_at_k": 0.6309,
         "context_contains_expected_text": true,
         "answer_contains_expected_text": true
       },
       {
         "question": "Que faire si le settlement offline échoue ?",
-        "category": "documentation",
+        "category": "procedure",
         "expected_source": "offline_settlement_sop",
         "retrieved_sources": [
           "offline_settlement_sop.txt",
-          "station_connectivity_guide.txt",
+          "batch_force_settlement_procedure.txt",
+          "batch_force_settlement_procedure.txt",
           "terminal_operations_manual.txt"
         ],
         "hit_at_k": true,
         "reciprocal_rank": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
         "context_contains_expected_text": true,
-        "answer_contains_expected_text": false
+        "answer_contains_expected_text": true
       },
       {
-        "question": "Que signifie RC-96 ?",
-        "category": "documentation",
-        "expected_source": "payment_gateway_error_codes",
+        "question": "Quelle procédure suivre si un terminal est offline ?",
+        "category": "procedure",
+        "expected_source": "terminal_operations_manual",
         "retrieved_sources": [
+          "terminal_operations_manual.txt",
+          "offline_settlement_sop.txt",
+          "batch_force_settlement_procedure.txt",
+          "station_connectivity_guide.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quand une station est-elle considérée offline ?",
+        "category": "connectivite",
+        "expected_source": "station_connectivity_guide|gateway_release_notes_2024|heartbeat_monitoring_runbook",
+        "retrieved_sources": [
+          "station_connectivity_guide.txt",
+          "offline_settlement_sop.txt",
+          "terminal_operations_manual.txt",
+          "heartbeat_monitoring_runbook.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 0.6667,
+        "average_precision": 0.5,
+        "ndcg_at_k": 0.6714,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Plusieurs stations d'une même région sont hors ligne : que faire ?",
+        "category": "connectivite",
+        "expected_source": "station_connectivity_guide|heartbeat_monitoring_runbook",
+        "retrieved_sources": [
+          "station_connectivity_guide.txt",
+          "fleet_card_processing_guide.txt",
+          "payment_gateway_error_codes.txt",
+          "gateway_release_notes_2024.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 0.5,
+        "average_precision": 0.5,
+        "ndcg_at_k": 0.6131,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Qu'est-ce qu'une station en statut dégradé ?",
+        "category": "connectivite",
+        "expected_source": "station_connectivity_guide|heartbeat_monitoring_runbook",
+        "retrieved_sources": [
+          "gateway_release_notes_2024.txt",
+          "station_connectivity_guide.txt",
+          "heartbeat_monitoring_runbook.txt",
+          "incident_escalation_matrix.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.5,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 0.5833,
+        "ndcg_at_k": 0.6934,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quand ouvrir un incident P1 pour une panne de connectivité ?",
+        "category": "connectivite",
+        "expected_source": "heartbeat_monitoring_runbook|incident_escalation_matrix",
+        "retrieved_sources": [
+          "heartbeat_monitoring_runbook.txt",
+          "incident_escalation_matrix.txt",
+          "batch_force_settlement_procedure.txt",
+          "incident_escalation_matrix.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.75,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quand peut-on clôturer un incident de connectivité ?",
+        "category": "connectivite",
+        "expected_source": "heartbeat_monitoring_runbook",
+        "retrieved_sources": [
+          "heartbeat_monitoring_runbook.txt",
+          "incident_escalation_matrix.txt",
+          "payment_gateway_error_codes.txt",
+          "terminal_operations_manual.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "À quelle fréquence les terminaux envoient-ils leur heartbeat ?",
+        "category": "version_document",
+        "expected_source": "gateway_release_notes_2024",
+        "retrieved_sources": [
+          "gateway_manual_2020.txt",
+          "gateway_release_notes_2024.txt",
+          "terminal_operations_manual.txt",
+          "heartbeat_monitoring_runbook.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.5,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 0.5,
+        "ndcg_at_k": 0.6309,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quel est le timeout d'autorisation actuel ?",
+        "category": "version_document",
+        "expected_source": "gateway_release_notes_2024",
+        "retrieved_sources": [
+          "gateway_manual_2020.txt",
+          "gateway_release_notes_2024.txt",
+          "heartbeat_monitoring_runbook.txt",
+          "pump_controller_troubleshooting.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.5,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 0.5,
+        "ndcg_at_k": 0.6309,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Le TLS 1.0 est-il encore accepté par la passerelle ?",
+        "category": "version_document",
+        "expected_source": "gateway_release_notes_2024",
+        "retrieved_sources": [
+          "gateway_release_notes_2024.txt",
+          "gateway_manual_2020.txt",
+          "payment_gateway_error_codes.txt",
+          "card_decline_codes_extended.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quand considère-t-on qu'un déploiement régional est terminé ?",
+        "category": "version_document",
+        "expected_source": "gateway_release_notes_2024",
+        "retrieved_sources": [
+          "incident_escalation_matrix.txt",
+          "gateway_release_notes_2024.txt",
+          "fleet_card_processing_guide.txt",
+          "payment_gateway_error_codes.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.5,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 0.5,
+        "ndcg_at_k": 0.6309,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quel est le délai de réponse pour un incident P2 ?",
+        "category": "escalade",
+        "expected_source": "incident_escalation_matrix",
+        "retrieved_sources": [
+          "heartbeat_monitoring_runbook.txt",
+          "batch_force_settlement_procedure.txt",
+          "incident_escalation_matrix.txt",
+          "incident_escalation_matrix.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.3333,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 0.3333,
+        "ndcg_at_k": 0.5,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Qui contacte l'éditeur de la passerelle (niveau 3) ?",
+        "category": "escalade",
+        "expected_source": "incident_escalation_matrix",
+        "retrieved_sources": [
+          "incident_escalation_matrix.txt",
+          "card_decline_codes_extended.txt",
+          "card_decline_codes_extended.txt",
+          "gateway_manual_2020.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Quelles informations fournir lors d'une escalade ?",
+        "category": "escalade",
+        "expected_source": "incident_escalation_matrix",
+        "retrieved_sources": [
+          "incident_escalation_matrix.txt",
+          "incident_escalation_matrix.txt",
+          "terminal_operations_manual.txt",
+          "heartbeat_monitoring_runbook.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Le paiement est accepté mais la pompe ne démarre pas : que vérifier ?",
+        "category": "pompe",
+        "expected_source": "pump_controller_troubleshooting",
+        "retrieved_sources": [
+          "pump_controller_troubleshooting.txt",
+          "pump_controller_troubleshooting.txt",
+          "gateway_manual_2020.txt",
+          "card_decline_codes_extended.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Que faire si la pompe reste bloquée en état autorisé ?",
+        "category": "pompe",
+        "expected_source": "pump_controller_troubleshooting",
+        "retrieved_sources": [
+          "pump_controller_troubleshooting.txt",
+          "fleet_card_processing_guide.txt",
+          "gateway_release_notes_2024.txt",
+          "incident_escalation_matrix.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.25,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Le kilométrage saisi par le chauffeur est inférieur au précédent : que se passe-t-il ?",
+        "category": "paraphrase",
+        "expected_source": "fleet_card_processing_guide",
+        "retrieved_sources": [
+          "card_decline_codes_extended.txt",
+          "payment_gateway_error_codes.txt",
+          "fleet_card_processing_guide.txt",
+          "fleet_card_processing_guide.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 0.3333,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 0.3333,
+        "ndcg_at_k": 0.5,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Qui peut augmenter la limite journalière d'une carte flotte ?",
+        "category": "carte_flotte",
+        "expected_source": "fleet_card_processing_guide|card_decline_codes_extended",
+        "retrieved_sources": [
+          "fleet_card_processing_guide.txt",
+          "fleet_card_processing_guide.txt",
+          "card_decline_codes_extended.txt",
+          "batch_force_settlement_procedure.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.75,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Après une mise à jour, à partir de quelle baisse du volume Fleet Card faut-il alerter ?",
+        "category": "carte_flotte",
+        "expected_source": "fleet_card_processing_guide",
+        "retrieved_sources": [
+          "fleet_card_processing_guide.txt",
+          "fleet_card_processing_guide.txt",
+          "card_decline_codes_extended.txt",
+          "card_decline_codes_extended.txt"
+        ],
+        "hit_at_k": true,
+        "reciprocal_rank": 1.0,
+        "precision_at_k": 0.5,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
+        "context_contains_expected_text": true,
+        "answer_contains_expected_text": true
+      },
+      {
+        "question": "Beaucoup de refus avec le même code sur un seul terminal : que faire ?",
+        "category": "paraphrase",
+        "expected_source": "terminal_operations_manual|card_decline_codes_extended",
+        "retrieved_sources": [
+          "card_decline_codes_extended.txt",
+          "terminal_operations_manual.txt",
+          "card_decline_codes_extended.txt",
           "payment_gateway_error_codes.txt"
         ],
         "hit_at_k": true,
         "reciprocal_rank": 1.0,
+        "precision_at_k": 0.75,
+        "recall_at_k": 1.0,
+        "average_precision": 1.0,
+        "ndcg_at_k": 1.0,
         "context_contains_expected_text": true,
-        "answer_contains_expected_text": false
+        "answer_contains_expected_text": true
       }
     ]
   },
+  "rag_by_mode": {
+    "sparse": {
+      "rag_hit_rate_at_k": 0.7941,
+      "rag_mrr_at_k": 0.6765,
+      "rag_precision_at_k": 0.3382,
+      "rag_recall_at_k": 0.7549,
+      "rag_map_at_k": 0.6299,
+      "rag_ndcg_at_k": 0.6739,
+      "context_contains_expected_rate": 0.7941,
+      "answer_contains_expected_rate": 0.7941,
+      "cases": 34,
+      "top_k": 4
+    },
+    "dense": {
+      "rag_hit_rate_at_k": 1.0,
+      "rag_mrr_at_k": 0.8382,
+      "rag_precision_at_k": 0.4706,
+      "rag_recall_at_k": 0.9608,
+      "rag_map_at_k": 0.8105,
+      "rag_ndcg_at_k": 0.8578,
+      "context_contains_expected_rate": 1.0,
+      "answer_contains_expected_rate": 1.0,
+      "cases": 34,
+      "top_k": 4
+    },
+    "hybrid": {
+      "rag_hit_rate_at_k": 1.0,
+      "rag_mrr_at_k": 0.8431,
+      "rag_precision_at_k": 0.4706,
+      "rag_recall_at_k": 0.9755,
+      "rag_map_at_k": 0.8137,
+      "rag_ndcg_at_k": 0.864,
+      "context_contains_expected_rate": 1.0,
+      "answer_contains_expected_rate": 1.0,
+      "cases": 34,
+      "top_k": 4
+    }
+  },
   "agents": {
     "metrics": {
-      "agent_exact_match_rate": 1.0,
-      "agent_contains_expected_rate": 1.0,
-      "cases": 6
+      "agent_micro_precision": 0.7812,
+      "agent_micro_recall": 0.8621,
+      "agent_micro_f1": 0.8197,
+      "per_agent": {
+        "analysis": {
+          "precision": 0.7,
+          "recall": 1.0,
+          "f1": 0.8235,
+          "support": 7
+        },
+        "rag": {
+          "precision": 0.8571,
+          "recall": 0.75,
+          "f1": 0.8,
+          "support": 8
+        },
+        "sql": {
+          "precision": 0.8,
+          "recall": 0.8571,
+          "f1": 0.8276,
+          "support": 14
+        }
+      },
+      "agent_exact_match_rate": 0.65,
+      "agent_contains_expected_rate": 0.8,
+      "cases": 20
     },
     "details": [
       {
@@ -98,8 +744,146 @@
         "contains_expected_agents": true
       },
       {
+        "question": "Quelle est la procédure pour forcer le settlement d'un batch hors ligne ?",
+        "category": "documentation",
+        "expected_agents": [
+          "rag"
+        ],
+        "selected_agents": [
+          "rag",
+          "sql",
+          "analysis"
+        ],
+        "exact_match": false,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Que faire quand une pompe ne démarre pas après un paiement accepté ?",
+        "category": "documentation",
+        "expected_agents": [
+          "rag"
+        ],
+        "selected_agents": [
+          "sql"
+        ],
+        "exact_match": false,
+        "contains_expected_agents": false
+      },
+      {
+        "question": "Quel est le délai de réponse pour un incident P2 ?",
+        "category": "documentation",
+        "expected_agents": [
+          "rag"
+        ],
+        "selected_agents": [
+          "sql"
+        ],
+        "exact_match": false,
+        "contains_expected_agents": false
+      },
+      {
+        "question": "Explique ce qu'est une carte flotte",
+        "category": "documentation",
+        "expected_agents": [
+          "rag"
+        ],
+        "selected_agents": [
+          "rag"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Montre le statut des 5 dernières transactions de la station 4001",
+        "category": "donnees",
+        "expected_agents": [
+          "sql"
+        ],
+        "selected_agents": [
+          "sql"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Liste les sites sans heartbeat depuis plus de 15 minutes",
+        "category": "donnees",
+        "expected_agents": [
+          "sql"
+        ],
+        "selected_agents": [
+          "sql"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Quelle version de l'application est déployée sur les stations de la région Hauts-de-France ?",
+        "category": "donnees",
+        "expected_agents": [
+          "sql"
+        ],
+        "selected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "exact_match": false,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Quels terminaux ont encore une version inférieure à 4.0 ?",
+        "category": "donnees",
+        "expected_agents": [
+          "sql"
+        ],
+        "selected_agents": [
+          "sql"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Quelles alertes sont ouvertes sur la station 4002 ?",
+        "category": "donnees",
+        "expected_agents": [
+          "sql"
+        ],
+        "selected_agents": [
+          "sql"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Trace la tendance du volume de transactions Fleet Card sur les dernières 24 heures",
+        "category": "analyse",
+        "expected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "selected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Compare le taux de refus Visa et Mastercard",
+        "category": "analyse",
+        "expected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "selected_agents": [
+          "analysis"
+        ],
+        "exact_match": false,
+        "contains_expected_agents": false
+      },
+      {
         "question": "Montre le nombre d'incidents par station en France",
-        "category": "operations",
+        "category": "analyse",
         "expected_agents": [
           "sql",
           "analysis"
@@ -113,7 +897,7 @@
       },
       {
         "question": "Montre les ventes carburant par région sur les dernières 72 heures",
-        "category": "sales",
+        "category": "analyse",
         "expected_agents": [
           "sql",
           "analysis"
@@ -127,7 +911,7 @@
       },
       {
         "question": "Quels tickets support sont hors SLA ?",
-        "category": "support",
+        "category": "analyse",
         "expected_agents": [
           "sql",
           "analysis"
@@ -141,7 +925,7 @@
       },
       {
         "question": "Montre les interventions terrain ouvertes par équipe",
-        "category": "field_ops",
+        "category": "analyse",
         "expected_agents": [
           "sql",
           "analysis"
@@ -154,8 +938,51 @@
         "contains_expected_agents": true
       },
       {
+        "question": "Y a-t-il une hausse anormale des refus RC-91 aujourd'hui ?",
+        "category": "analyse",
+        "expected_agents": [
+          "sql",
+          "analysis"
+        ],
+        "selected_agents": [
+          "rag",
+          "analysis"
+        ],
+        "exact_match": false,
+        "contains_expected_agents": false
+      },
+      {
+        "question": "Le terminal 40011 est offline : quelle procédure suivre et depuis quand n'a-t-il plus de heartbeat ?",
+        "category": "mixte",
+        "expected_agents": [
+          "rag",
+          "sql"
+        ],
+        "selected_agents": [
+          "rag",
+          "sql"
+        ],
+        "exact_match": true,
+        "contains_expected_agents": true
+      },
+      {
+        "question": "Que signifie RC-57 et combien de transactions ont eu ce code cette semaine ?",
+        "category": "mixte",
+        "expected_agents": [
+          "rag",
+          "sql"
+        ],
+        "selected_agents": [
+          "rag",
+          "sql",
+          "analysis"
+        ],
+        "exact_match": false,
+        "contains_expected_agents": true
+      },
+      {
         "question": "Cherche sur internet les dernières actualités paiement carburant",
-        "category": "web_disabled",
+        "category": "web_desactive",
         "expected_agents": [
           "rag"
         ],

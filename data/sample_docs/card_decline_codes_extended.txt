@@ -1,0 +1,19 @@
+Card Decline Response Codes - Extended Reference
+
+This reference complements the Payment Gateway Error Codes sheet. Every response code is returned by the acquirer to the pump terminal and logged in the transactions table.
+
+RC-05 Do not honor. Generic refusal from the issuer with no detailed reason. Ask the customer to use another card. Do not retry the same card more than once.
+
+RC-14 Invalid card number. The PAN failed the Luhn check or the BIN is unknown to the gateway. Usually a damaged magnetic stripe or a badly read chip. Ask the customer to insert the card instead of swiping it.
+
+RC-54 Expired card. The expiry date on the card is in the past. The attendant must request another payment method.
+
+RC-55 Incorrect PIN. The customer entered a wrong PIN. The terminal allows two more attempts before the card is blocked.
+
+RC-57 Transaction not permitted to cardholder. Most often seen with fleet cards when the selected fuel product is not allowed by the fleet contract. Check the product restriction in the Fleet Card Processing Guide.
+
+RC-61 Exceeds withdrawal amount limit. The daily or per-transaction amount limit of the card is reached. For fleet cards, the fleet manager can raise the limit from the fleet portal.
+
+RC-75 Allowable number of PIN tries exceeded. The card is blocked by the issuer. The station cannot unblock it; the customer must contact their bank.
+
+When the same code appears on many cards at one terminal within a short time, the problem is probably the terminal or the network, not the cards. Compare with nearby terminals before escalating.

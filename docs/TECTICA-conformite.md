@@ -25,11 +25,11 @@ EnergyOps-AI suit l'option retenue par l'étude (option 2, build modulaire FastA
 | User stories couvertes (7) | 4 conformes, 3 partielles, 0 absente |
 | Critères de succès du PoC (3) | 2 atteints, 1 non atteint (SC-2) |
 | Composants d'architecture (6) | 2 conformes, 2 partiels, 2 non conformes |
-| Tests automatisés | 41 tests passants (exécutés dans l'image Docker backend) |
-| Évaluation RAG (5 cas) | hit-rate@4 = 1.0, MRR@4 = 1.0, réponse contenant l'attendu = 0.6 |
-| Évaluation routage (6 cas) | exact match = 1.0 |
+| Tests automatisés | 45 tests passants |
+| Évaluation RAG hybride (34 cas, 13 documents) | nDCG@4 = 0.86, MRR@4 = 0.84, Recall@4 = 0.98, Precision@4 = 0.47 (BM25 seul : nDCG@4 = 0.67) |
+| Évaluation routage (20 cas, routeur par mots-clés) | exact match = 0.65, F1 micro = 0.82 |
 
-> Limite de l'audit : l'évaluation porte sur 5 et 6 cas seulement, et sur des données synthétiques. Ces scores valident la chaîne technique, pas la qualité en production.
+> Limite de l'audit : corpus et questions sont fictifs (34 et 20 cas). Ces scores comparent des réglages entre eux ; ils ne prédisent pas la qualité sur les manuels réels. L'ancienne évaluation (hit-rate 1.0 sur 5 cas) ne mesurait rien : avec 4 documents d'un seul chunk et un top-K de 4, chaque question récupérait tout le corpus.
 
 ## 2. Méthode
 
@@ -73,7 +73,7 @@ Légende des statuts :
 |---|---|
 | Seuil de confiance > 0.75 et repli « No info found » | Absent. Les top-k documents sont toujours transmis au LLM, même s'ils sont peu pertinents : c'est un risque d'hallucination sur une question hors corpus |
 | Filtre par métadonnées (constructeur, ex. `Ingenico`) | Absent |
-| Priorité au manuel le plus récent (« 2024 Gateway Update » plutôt que « 2020 Manual ») | Absent : aucun champ version ou date n'est indexé |
+| Priorité au manuel le plus récent (« 2024 Gateway Update » plutôt que « 2020 Manual ») | Absent : aucun champ version ou date n'est indexé. Mesuré : sur les questions de version, le manuel 2020 passe devant les release notes 2024 (nDCG@4 = 0.72 en hybride) |
 | Reformulation de requête par LLM | Absente : la question brute est envoyée à la recherche |
 | Vector DB Pinecone | Remplacée par Elasticsearch, ce qui est acceptable et même préférable : BM25 et dense dans un seul moteur, auto-hébergé |
 
@@ -117,7 +117,7 @@ Le périmètre réalisé dépasse celui du PoC : 14 tables au lieu de `transacti
 | Statut système dans l'UI | Le statut API/BDD n'est lu qu'au chargement de la page, sans nouvelle tentative : il reste « checking » si le backend démarre après le front | Faible |
 | Coût d'exploitation | L'étude chiffre GPT-5 mini à 28 €/mois. EnergyOps-AI utilise Hugging Face (Qwen 2.5 7B) ou Claude : le chiffrage est à refaire avec le modèle retenu | Info |
 | Évaluation | Supérieur à l'étude, qui n'en prévoyait pas : évaluation RAG et routage reproductible, tracing LangSmith, métriques Redis | ✅ |
-| Industrialisation | Supérieur à l'étude : Docker Compose complet, Makefile documenté, 41 tests | ✅ |
+| Industrialisation | Supérieur à l'étude : Docker Compose complet, Makefile documenté, 45 tests | ✅ |
 
 ## 7. Écarts assumés (décisions d'architecture)
 
@@ -145,7 +145,7 @@ Ces différences sont des choix motivés. Ils restent conformes à l'esprit de l
 | P1 | Authentification (SSO ou clé par rôle) et rôles L1 / L2-3 / PM | §6 | 3 j |
 | P2 | Paramétrer les analyses (filtres schéma, site, période) extraits par le LLM, ou décider formellement de la sandbox Python (conteneur isolé, sans réseau, quotas) | US-05, SC-2 | 3 à 10 j |
 | P2 | Métadonnées documentaires (constructeur, version, date) avec filtre et priorité au plus récent | §4.1 | 2 j |
-| P2 | Indexer les manuels PDF réels et étendre le jeu d'évaluation (≥ 30 cas RAG, ≥ 30 cas SQL) | US-01, US-02 | 3 j |
+| P2 | Indexer les manuels PDF réels, rejouer `make evaluate` dessus, et ajouter un jeu d'évaluation Text-to-SQL (≥ 30 cas) | US-01, US-02 | 3 j |
 
 Une fois les P0 et P1 traités (environ 9 jours), EnergyOps-AI satisferait l'ensemble des user stories et 2 critères PoC sur 3. Le troisième (SC-2) dépend de la décision « sandbox ou pas » attendue en P2.
 

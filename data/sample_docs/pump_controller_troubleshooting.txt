@@ -1,0 +1,13 @@
+Pump and Forecourt Controller Troubleshooting
+
+Pump does not authorize
+If the card is approved but the pump does not start, the problem is between the payment terminal and the forecourt controller, not the payment gateway. Check that the forecourt controller is powered and that the pump is not locked in maintenance mode.
+
+Nozzle lifted but no fuel
+Ask the customer to hang up the nozzle and lift it again. If the pump still does not deliver fuel, close the pump from the controller and open a P3 incident.
+
+Fuel grade mismatch
+When the fuel grade sent to the payment terminal does not match the nozzle used, the transaction is cancelled. Verify the grade mapping in the forecourt controller configuration after any price or product change.
+
+Pump stuck in authorized state
+Cancel the authorization from the controller. The pre-authorized amount is released automatically by the issuer within a few days; no refund is needed.

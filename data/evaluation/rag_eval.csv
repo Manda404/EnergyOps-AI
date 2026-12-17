@@ -1,6 +1,35 @@
 question,expected_source,expected_answer,category
-Que signifie le code RC-51 ?,payment_gateway_error_codes,insufficient funds or issuer refusal,documentation
-Quelle procédure suivre si un terminal est offline ?,terminal_operations_manual,verify the last heartbeat,documentation
-Quand une station est-elle considérée offline ?,station_connectivity_guide,no heartbeat has been received for more than 15 minutes,documentation
-Que faire si le settlement offline échoue ?,offline_settlement_sop,"Escalate with terminal ID, station ID, batch",documentation
-Que signifie RC-96 ?,payment_gateway_error_codes,RC-96 means system malfunction,documentation
+Que signifie le code RC-51 ?,payment_gateway_error_codes,insufficient funds or issuer refusal,code_erreur
+Que signifie RC-96 ?,payment_gateway_error_codes,RC-96 means system malfunction,code_erreur
+Que veut dire un RC-91 qui augmente sur plusieurs terminaux ?,payment_gateway_error_codes|gateway_release_notes_2024,issuer or switch unavailable,code_erreur
+Quel code réponse correspond à un code PIN incorrect ?,card_decline_codes_extended,RC-55 Incorrect PIN,code_erreur
+Que signifie RC-57 pour une carte flotte ?,card_decline_codes_extended|fleet_card_processing_guide,Transaction not permitted to cardholder,code_erreur
+Que signifie le code RC-14 ?,card_decline_codes_extended,Invalid card number,code_erreur
+Le client présente une carte expirée : quel code et que faire ?,card_decline_codes_extended,RC-54 Expired card,code_erreur
+Que signifie RC-05 ?,card_decline_codes_extended,Do not honor,code_erreur
+What does RC-61 mean?,card_decline_codes_extended|fleet_card_processing_guide,Exceeds withdrawal amount limit,code_erreur
+La carte du client est bloquée après trop d'essais de PIN : que faire ?,card_decline_codes_extended,the customer must contact their bank,paraphrase
+Quelle est la procédure pour forcer le settlement d'un batch hors ligne ?,batch_force_settlement_procedure|offline_settlement_sop,Select Force Settle,procedure
+How do I force-settle a batch offline?,batch_force_settlement_procedure|offline_settlement_sop,Select Force Settle,procedure
+Combien de fois peut-on forcer le settlement d'un batch ?,batch_force_settlement_procedure|offline_settlement_sop,at most twice,procedure
+Les totaux du batch ne correspondent pas après le settlement : que faire ?,batch_force_settlement_procedure,do not settle again,procedure
+Que faire si le settlement offline échoue ?,offline_settlement_sop,"Escalate with terminal ID, station ID, batch",procedure
+Quelle procédure suivre si un terminal est offline ?,terminal_operations_manual,verify the last heartbeat,procedure
+Quand une station est-elle considérée offline ?,station_connectivity_guide|gateway_release_notes_2024|heartbeat_monitoring_runbook,15 minutes,connectivite
+Plusieurs stations d'une même région sont hors ligne : que faire ?,station_connectivity_guide|heartbeat_monitoring_runbook,regional network incident,connectivite
+Qu'est-ce qu'une station en statut dégradé ?,station_connectivity_guide|heartbeat_monitoring_runbook,packet loss,connectivite
+Quand ouvrir un incident P1 pour une panne de connectivité ?,heartbeat_monitoring_runbook|incident_escalation_matrix,ten or more sites,connectivite
+Quand peut-on clôturer un incident de connectivité ?,heartbeat_monitoring_runbook,three consecutive heartbeats,connectivite
+À quelle fréquence les terminaux envoient-ils leur heartbeat ?,gateway_release_notes_2024,every 60 seconds,version_document
+Quel est le timeout d'autorisation actuel ?,gateway_release_notes_2024,25 seconds,version_document
+Le TLS 1.0 est-il encore accepté par la passerelle ?,gateway_release_notes_2024,no longer accepted,version_document
+Quand considère-t-on qu'un déploiement régional est terminé ?,gateway_release_notes_2024,version 4.2 or higher,version_document
+Quel est le délai de réponse pour un incident P2 ?,incident_escalation_matrix,Response within 1 hour,escalade
+Qui contacte l'éditeur de la passerelle (niveau 3) ?,incident_escalation_matrix,contacted only by Level 2,escalade
+Quelles informations fournir lors d'une escalade ?,incident_escalation_matrix,time of first occurrence,escalade
+Le paiement est accepté mais la pompe ne démarre pas : que vérifier ?,pump_controller_troubleshooting,forecourt controller,pompe
+Que faire si la pompe reste bloquée en état autorisé ?,pump_controller_troubleshooting,Cancel the authorization from the controller,pompe
+Le kilométrage saisi par le chauffeur est inférieur au précédent : que se passe-t-il ?,fleet_card_processing_guide,refused locally,paraphrase
+Qui peut augmenter la limite journalière d'une carte flotte ?,fleet_card_processing_guide|card_decline_codes_extended,fleet manager,carte_flotte
+"Après une mise à jour, à partir de quelle baisse du volume Fleet Card faut-il alerter ?",fleet_card_processing_guide,30 percent,carte_flotte
+Beaucoup de refus avec le même code sur un seul terminal : que faire ?,terminal_operations_manual|card_decline_codes_extended,nearby terminals,paraphrase
