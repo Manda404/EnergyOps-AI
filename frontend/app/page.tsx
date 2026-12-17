@@ -29,6 +29,8 @@ import {
   YAxis,
 } from "recharts";
 
+import VoiceInput from "./VoiceInput";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8002";
 
 type View = "chat" | "knowledge" | "dashboard" | "conversations" | "status";
@@ -485,6 +487,12 @@ function ChatView({ onSystemRefresh }: { onSystemRefresh: () => Promise<void> })
             onChange={(event) => setInput(event.target.value)}
             placeholder="Ex: Que signifie le code RC-51 ?"
             value={input}
+          />
+          <VoiceInput
+            apiBase={API_BASE}
+            disabled={loading}
+            onError={setError}
+            onText={(text) => setInput((draft) => [draft, text].filter(Boolean).join(" "))}
           />
           <button className="icon-button" title="Envoyer" type="submit">
             <Send size={18} />

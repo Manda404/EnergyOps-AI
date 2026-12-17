@@ -161,6 +161,8 @@ class Settings(BaseSettings):
         default="sentence-transformers/all-MiniLM-L6-v2",
         validation_alias=AliasChoices("MODEL_EMBEDDING", "EMBEDDING_MODEL"),
     )
+    anthropic_api_key: SecretStr | None = None
+    groq_whisper_model: str = "whisper-large-v3-turbo"
     groq_api_key: SecretStr | None = None
     huggingface_api_key: SecretStr | None = None
     google_api_key: SecretStr | None = None

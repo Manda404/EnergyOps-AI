@@ -718,7 +718,7 @@ button:disabled {
 
 .composer {
   display: grid;
-  grid-template-columns: 1fr 54px;
+  grid-template-columns: minmax(0, 1fr) repeat(2, 54px);
   gap: 10px;
   border-top: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.5);
@@ -1287,7 +1287,7 @@ td {
   }
 
   .composer {
-    grid-template-columns: 1fr 48px;
+    grid-template-columns: minmax(0, 1fr) repeat(2, 48px);
     padding: 12px;
   }
 

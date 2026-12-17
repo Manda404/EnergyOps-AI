@@ -3,6 +3,7 @@
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.app.api.audio import audio_router
 from backend.app.api.routes import router
 from backend.app.core.settings import get_settings
 from backend.app.observability.langsmith import configure_langsmith
@@ -40,3 +41,4 @@ async def add_request_id(request: Request, call_next):
 
 
 app.include_router(router)
+app.include_router(audio_router)

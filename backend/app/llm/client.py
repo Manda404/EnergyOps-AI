@@ -21,6 +21,8 @@ class LLMClient:
     def available(self) -> bool:
         """Return whether the configured provider has the minimum credentials available."""
         provider = self.settings.llm_provider.lower()
+        if provider == "anthropic":
+            return bool(self.settings.anthropic_api_key)
         if provider == "groq":
             return self.settings.groq_api_key is not None
         if provider in {"huggingface", "hf"}:
@@ -55,6 +57,10 @@ class LLMClient:
             return None
         provider = self.settings.llm_provider.lower()
         try:
+            if provider == "anthropic":
+                if response_format:
+                    system += "\nReturn only a valid JSON object."
+                return self._chat_anthropic(system, user)
             if provider == "groq":
                 return self._chat_groq_langchain(
                     system,
@@ -72,6 +78,8 @@ class LLMClient:
         if not self.available:
             return None
         provider = self.settings.llm_provider.lower()
+        if provider == "anthropic":
+            return RunnableLambda(self._invoke_prompt)
         if provider == "groq" and self.settings.groq_api_key is not None:
             try:
                 from langchain_groq import ChatGroq
@@ -85,11 +93,11 @@ class LLMClient:
                 timeout=self.settings.llm_timeout_seconds,
             )
         if provider in {"huggingface", "hf"} and self.settings.huggingface_api_key is not None:
-            return RunnableLambda(self._invoke_huggingface_langchain)
+            return RunnableLambda(self._invoke_prompt)
         return None
 
-    def _invoke_huggingface_langchain(self, prompt_value: Any) -> str:
-        """Adapt a LangChain prompt value to the Hugging Face inference endpoint."""
+    def _invoke_prompt(self, prompt_value: Any) -> str:
+        """Adapt a LangChain prompt value to a text endpoint."""
         messages = prompt_value.to_messages() if hasattr(prompt_value, "to_messages") else []
         system_parts = []
         user_parts = []
@@ -101,7 +109,28 @@ class LLMClient:
                 user_parts.append(content)
         system = "\n".join(system_parts)
         user = "\n".join(user_parts) if user_parts else str(prompt_value)
-        return self._chat_huggingface(system, user) or ""
+        return self.chat(system, user) or ""
+
+    def _chat_anthropic(self, system: str, user: str) -> str | None:
+        key = self.settings.anthropic_api_key
+        if not key:
+            return None
+        response = requests.post(
+            "https://api.anthropic.com/v1/messages",
+            headers={"x-api-key": key.get_secret_value(), "anthropic-version": "2023-06-01"},
+            json={
+                "model": self.settings.llm_model,
+                "max_tokens": 4096,
+                "system": system,
+                "messages": [{"role": "user", "content": user}],
+            },
+            timeout=self.settings.llm_timeout_seconds,
+            allow_redirects=False,
+        )
+        response.raise_for_status()
+        return "\n".join(
+            part["text"] for part in response.json()["content"] if part["type"] == "text"
+        ).strip() or None
 
     def _chat_groq_langchain(
         self,
