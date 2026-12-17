@@ -1,0 +1,12 @@
+# Local installs and build output: rebuilt inside the image (macOS binaries break the Linux build)
+**/node_modules
+frontend/.next
+.venv
+**/__pycache__
+*.egg-info
+
+# Secrets: passed at runtime via docker-compose env_file, never baked into an image
+.env
+
+.git
+logs

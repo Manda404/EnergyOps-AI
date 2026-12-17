@@ -77,6 +77,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+      # ES takes 1-2 min to boot on a 4 GB Docker VM; failed checks during this window don't count
+      start_period: 180s
 
   # API FastAPI.
   # Orchestre LangGraph, les agents RAG/SQL/Analysis/Web, le Text-to-SQL,
