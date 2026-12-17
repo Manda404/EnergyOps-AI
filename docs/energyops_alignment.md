@@ -48,6 +48,9 @@ EnergyOps-AI garde une architecture modulaire et testable:
 
 ## Ecarts Restants
 
+Analyse detaillee et plan d'action: [TECTICA-conformite.md](TECTICA-conformite.md)
+(etude source convertie: [TECTICA-FS-DA.md](TECTICA-FS-DA.md)).
+
 - Brancher et evaluer le provider de recherche web choisi.
 - Ajouter des graphiques Python exportables en image si necessaire.
 - Enrichir les documents indexes avec les PDFs metier finaux.
