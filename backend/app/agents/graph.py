@@ -35,6 +35,16 @@ class EnergyOpsGraph:
 
     def invoke(self, query: str, conversation_id: str) -> AgentState:
         """Run the graph for one user query and return the final state."""
+        initial, config = self._prepare(query, conversation_id)
+        return self.graph.invoke(initial, config=config)
+
+    def astream_events(self, query: str, conversation_id: str):
+        """Stream LangGraph v2 events for one query (consumed by agents/stream.py)."""
+        initial, config = self._prepare(query, conversation_id)
+        return self.graph.astream_events(initial, config=config, version="v2")
+
+    def _prepare(self, query: str, conversation_id: str):
+        """Build the initial state and the LangSmith-traced runnable config."""
         initial: AgentState = {
             "user_query": query,
             "conversation_id": conversation_id,
@@ -49,10 +59,7 @@ class EnergyOpsGraph:
             conversation_id=conversation_id,
             user_query=query,
         )
-        return self.graph.invoke(
-            initial,
-            config=trace_context.as_runnable_config("energyops-ai-chat"),
-        )
+        return initial, trace_context.as_runnable_config("energyops-ai-chat")
 
     def _build(self):
         """Build the conditional LangGraph state machine."""

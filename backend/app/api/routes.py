@@ -1,13 +1,18 @@
 """HTTP routes exposed by the EnergyOps-AI backend."""
 
+import asyncio
+import importlib.util
+import json
 import shutil
 import time
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi.responses import StreamingResponse
 from sqlalchemy.engine import Engine
 
 from backend.app.agents.graph import EnergyOpsGraph
+from backend.app.agents.stream import normalize_events
 from backend.app.api.dependencies import (
     get_cached_engine,
     get_conversation_service,
@@ -29,14 +34,30 @@ logger = get_logger(component="routes")
 
 
 @router.get("/health")
-def health(engine: Engine = Depends(get_cached_engine)) -> dict:
-    """Return API and PostgreSQL health status."""
+def health(
+    engine: Engine = Depends(get_cached_engine),
+    vector_store: HybridRAGRetriever = Depends(get_vector_store),
+) -> dict:
+    """Return API, PostgreSQL, Elasticsearch and LangGraph health status."""
     database = "ok"
     try:
         ping_database(engine)
     except Exception:  # noqa: BLE001
         database = "unavailable"
-    return {"status": "ok", "database": database}
+    index = vector_store.elasticsearch_index
+    if index is None:
+        elasticsearch = "disabled"
+    else:
+        elasticsearch = "ok" if index.ping() else "unavailable"
+    # shortcut: langgraph is in-process, so "ok" only means the runtime imports; a failing
+    # graph run shows up in the chat stream instead.
+    langgraph = "ok" if importlib.util.find_spec("langgraph") else "unavailable"
+    return {
+        "status": "ok",
+        "database": database,
+        "elasticsearch": elasticsearch,
+        "langgraph": langgraph,
+    }
 
 
 @router.post("/api/v1/chat", response_model=ChatResponse)
@@ -96,6 +117,78 @@ def chat(
         errors=state.get("errors", []),
         latency_ms=latency_ms,
     )
+
+
+@router.post("/api/v1/chat/stream")
+def chat_stream(
+    request: ChatRequest,
+    engine: Engine = Depends(get_cached_engine),
+    vector_store: HybridRAGRetriever = Depends(get_vector_store),
+    conversations: ConversationService = Depends(get_conversation_service),
+    metrics: MetricsService = Depends(get_metrics_service),
+) -> StreamingResponse:
+    """Run the multi-agent graph and stream its progress as Server-Sent Events."""
+    conversation_id = request.conversation_id or conversations.create_id()
+    graph = EnergyOpsGraph(engine, vector_store)
+
+    async def events():
+        started = time.perf_counter()
+        final_state: dict = {}
+        failed = False
+        await asyncio.to_thread(conversations.add_message, conversation_id, "user", request.message)
+        yield _sse(
+            {
+                "type": "run_start",
+                "ts": time.time() * 1000,
+                "conversation_id": conversation_id,
+                "question": request.message,
+            }
+        )
+        try:
+            async for event in normalize_events(
+                graph.astream_events(request.message, conversation_id), final_state
+            ):
+                yield _sse(event)
+        except Exception as exc:  # noqa: BLE001
+            failed = True
+            logger.exception("Chat stream failed", conversation_id=conversation_id)
+            yield _sse({"type": "error", "ts": time.time() * 1000, "message": str(exc)[:300]})
+        latency_ms = round((time.perf_counter() - started) * 1000, 2)
+        metrics.record_chat_completion(
+            intent=final_state.get("intent", "unknown"),
+            selected_agents=final_state.get("selected_agents", []),
+            latency_ms=latency_ms,
+            had_errors=failed or bool(final_state.get("errors")),
+        )
+        if failed:
+            return
+        answer = final_state.get("final_answer") or "Aucune réponse générée."
+        await asyncio.to_thread(
+            conversations.add_message,
+            conversation_id,
+            "assistant",
+            answer,
+            {"agents": final_state.get("selected_agents", []), "intent": final_state.get("intent")},
+        )
+        yield _sse(
+            {
+                "type": "done",
+                "ts": time.time() * 1000,
+                "total_ms": latency_ms,
+                "conversation_id": conversation_id,
+            }
+        )
+
+    return StreamingResponse(
+        events(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+def _sse(event: dict) -> str:
+    """Format one event as a Server-Sent Events data frame."""
+    return f"data: {json.dumps(event, ensure_ascii=False, default=str)}\n\n"
 
 
 @router.post("/api/v1/documents/upload", response_model=DocumentInfo)

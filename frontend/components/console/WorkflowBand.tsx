@@ -1,0 +1,321 @@
+"use client";
+
+import NumberFlow from "@number-flow/react";
+import {
+  Background,
+  BackgroundVariant,
+  type Edge,
+  type EdgeProps,
+  Handle,
+  type Node,
+  type NodeProps,
+  Position,
+  ReactFlow,
+  ReactFlowProvider,
+  getSmoothStepPath,
+  useReactFlow,
+} from "@xyflow/react";
+import { animate, useReducedMotion } from "motion/react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { BASE_EDGES, NODES, nodeLabel } from "@/lib/config";
+import { type NodeStat, type NodeStatus, useRunStore } from "@/lib/store";
+import type { NodeId } from "@/lib/types";
+import { cn, formatScore, formatSeconds } from "@/lib/utils";
+
+type EdgeState = "idle" | "active" | "traversed" | "off";
+type FlowNodeData = { node: NodeId; status: NodeStatus; stat?: NodeStat };
+type FlowEdgeData = { state: EdgeState; dynamic: boolean; resting: boolean; onArrive?: () => void };
+type FlowNode = Node<FlowNodeData, "step">;
+type FlowEdge = Edge<FlowEdgeData, "step">;
+
+const TOKEN_MS = 600;
+
+const STATUS_TEXT: Record<NodeStatus, string> = {
+  idle: "en attente",
+  running: "en cours",
+  done: "terminé",
+  error: "erreur",
+  skipped: "ignoré",
+};
+
+/** Advance the token one recorded transition at a time; events arriving mid-animation queue up.
+ * `arrived` counts finished glides for the current run; everything else is derived from it. */
+function useTokenQueue(runId: number, visited: NodeId[], reduced: boolean) {
+  const [progress, setProgress] = useState({ runId, arrived: 0 });
+  const arrived = progress.runId === runId ? progress.arrived : 0;
+  const target = visited.length;
+  const shown = target === 0 ? 0 : reduced ? target : Math.min(1 + arrived, target); // the token starts on START
+  const active = shown < target ? ([visited[shown - 1], visited[shown]] as const) : null;
+  const arrive = useCallback(
+    () => setProgress((p) => ({ runId, arrived: (p.runId === runId ? p.arrived : 0) + 1 })),
+    [runId],
+  );
+  return { shown, active, arrive };
+}
+
+function LiveMs({ since }: { since: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 100);
+    return () => window.clearInterval(id);
+  }, []);
+  return <NumberFlow value={Math.max(0, now - since)} locales="fr-FR" suffix=" ms" />;
+}
+
+const StepNode = memo(function StepNode({ data }: NodeProps<FlowNode>) {
+  const { node, status, stat } = data;
+  const terminal = NODES[node].kind === "terminal";
+  const label = nodeLabel(node);
+  const duration =
+    status === "running" && stat?.seenAt ? (
+      <LiveMs since={stat.seenAt} />
+    ) : stat?.durationMs != null && !terminal ? (
+      <NumberFlow value={stat.durationMs} locales="fr-FR" suffix=" ms" />
+    ) : null;
+
+  return (
+    <>
+      <Handle type="target" position={Position.Left} isConnectable={false} />
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            aria-label={`${label} : ${STATUS_TEXT[status]}. Détails du nœud`}
+            className={cn(
+              "nodrag flex h-9 items-center gap-1.5 border bg-surface px-2.5 font-mono text-xs text-text transition-[background-color,border-color,opacity] duration-300",
+              // 136 px, not 112: "SYNTHÈSE 1 890 ms" does not fit a 112 px pill.
+              terminal ? "w-[84px] justify-center rounded-full" : "w-[136px] rounded-md",
+              status === "idle" && "border-line",
+              status === "running" && "animate-halo border-2 border-run bg-run-bg text-run-text",
+              status === "done" && "border-primary bg-primary-tint text-primary-dark",
+              status === "error" && "border-2 border-ko bg-ko-bg text-ko-text",
+              status === "skipped" && "border-line opacity-40",
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "size-2 shrink-0 rounded-full",
+                status === "idle" && "bg-line",
+                status === "running" && "animate-blink-slow bg-run",
+                status === "done" && "bg-primary",
+                status === "error" && "bg-ko",
+                status === "skipped" && "bg-line",
+              )}
+            />
+            <span className="font-semibold">{label}</span>
+            {duration && <span className="ml-auto text-[11px] tabular-nums">{duration}</span>}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent side="bottom" className="font-mono text-xs">
+          <p className="mb-2 flex items-center justify-between">
+            <strong className="text-primary">{label}</strong>
+            <span className="text-muted">{STATUS_TEXT[status]}</span>
+          </p>
+          <dl className="grid grid-cols-[88px_1fr] gap-x-2 gap-y-1.5">
+            <dt className="text-muted">Entrée</dt>
+            <dd className="break-words">{stat?.input || "—"}</dd>
+            <dt className="text-muted">Sortie</dt>
+            <dd className="break-words">{stat?.output || stat?.summary || "—"}</dd>
+            <dt className="text-muted">Latence</dt>
+            <dd>{stat?.durationMs != null ? `${stat.durationMs.toLocaleString("fr-FR")} ms` : "—"}</dd>
+            <dt className="text-muted">Tokens</dt>
+            <dd>{stat?.tokens != null ? stat.tokens.toLocaleString("fr-FR") : "n/d"}</dd>
+          </dl>
+        </PopoverContent>
+      </Popover>
+      <Handle type="source" position={Position.Right} isConnectable={false} />
+    </>
+  );
+});
+
+function StepEdge({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, data }: EdgeProps<FlowEdge>) {
+  const state = data?.state ?? "idle";
+  const path = data?.dynamic
+    ? // Transitions outside the base layout arc below the lane so they do not cross nodes.
+      `M ${sourceX} ${sourceY} C ${sourceX + 70} ${sourceY + 56}, ${targetX - 70} ${targetY + 56}, ${targetX} ${targetY}`
+    : getSmoothStepPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, borderRadius: 10, centerX: targetX - 18 })[0];
+
+  const pathRef = useRef<SVGPathElement>(null);
+  const arriveRef = useRef(data?.onArrive);
+  useEffect(() => {
+    arriveRef.current = data?.onArrive;
+  });
+  const [token, setToken] = useState<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const el = pathRef.current;
+    if (state !== "active" || !el) return;
+    const length = el.getTotalLength();
+    const controls = animate(0, 1, {
+      duration: TOKEN_MS / 1000,
+      ease: "easeInOut",
+      onUpdate: (p) => {
+        const point = el.getPointAtLength(p * length);
+        setToken({ x: point.x, y: point.y });
+      },
+      onComplete: () => {
+        setToken(null);
+        arriveRef.current?.();
+      },
+    });
+    return () => controls.stop();
+  }, [state, path]);
+
+  return (
+    <g className={cn(state === "off" && "opacity-40")}>
+      <path
+        ref={pathRef}
+        d={path}
+        fill="none"
+        className={cn(state === "active" && "animate-dash")}
+        stroke={
+          state === "traversed" ? "var(--color-primary)" : state === "active" ? "var(--color-run)" : state === "off" ? "var(--color-edge-off)" : "var(--color-line)"
+        }
+        strokeWidth={state === "traversed" ? 3 : state === "active" ? 2.5 : 1.5}
+        strokeDasharray={state === "active" ? "6 4" : undefined}
+      />
+      {token && <circle cx={token.x} cy={token.y} r={5.5} fill="var(--color-run)" stroke="white" strokeWidth={2} />}
+      {data?.resting && <circle cx={sourceX + 4} cy={sourceY} r={5} fill="var(--color-run)" stroke="white" strokeWidth={2} className="animate-blink-slow" />}
+    </g>
+  );
+}
+
+const nodeTypes = { step: StepNode };
+const edgeTypes = { step: StepEdge };
+
+function displayStatus(node: NodeId, reached: boolean, stat?: NodeStat): NodeStatus {
+  if (stat?.status === "skipped") return "skipped";
+  if (!reached || !stat) return "idle";
+  return stat.status;
+}
+
+function Flow() {
+  const reduced = useReducedMotion() ?? false;
+  const runId = useRunStore((s) => s.runId);
+  const visited = useRunStore((s) => s.visited);
+  const nodeStats = useRunStore((s) => s.nodeStats);
+  const runStatus = useRunStore((s) => s.status);
+  const { shown, active, arrive } = useTokenQueue(runId, visited, reduced);
+  const { fitView } = useReactFlow();
+  const wrapper = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = wrapper.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => void fitView({ padding: 0.06 }));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [fitView]);
+
+  const reached = useMemo(() => new Set(visited.slice(0, shown)), [visited, shown]);
+
+  const nodes: FlowNode[] = useMemo(
+    () =>
+      (Object.keys(NODES) as NodeId[]).map((id) => ({
+        id,
+        type: "step",
+        position: { x: NODES[id].x, y: NODES[id].y },
+        data: { node: id, status: displayStatus(id, reached.has(id), nodeStats[id]), stat: nodeStats[id] },
+      })),
+    [reached, nodeStats],
+  );
+
+  const edges: FlowEdge[] = useMemo(() => {
+    const walked = visited.slice(0, shown).slice(1).map((node, i) => `${visited[i]}->${node}`);
+    const activeId = active ? `${active[0]}->${active[1]}` : null;
+    const pairs = new Map(BASE_EDGES.map(([s, t]) => [`${s}->${t}`, { s, t, dynamic: false }]));
+    for (let i = 1; i < visited.length; i += 1) {
+      const id = `${visited[i - 1]}->${visited[i]}`;
+      if (!pairs.has(id)) pairs.set(id, { s: visited[i - 1], t: visited[i], dynamic: true });
+    }
+    return [...pairs].map(([id, { s, t, dynamic }]) => {
+      const off = nodeStats[s]?.status === "skipped" || nodeStats[t]?.status === "skipped";
+      const state: EdgeState = id === activeId ? "active" : walked.includes(id) ? "traversed" : off ? "off" : "idle";
+      return {
+        id,
+        source: s,
+        target: t,
+        type: "step",
+        zIndex: state === "active" || state === "traversed" ? 1 : 0,
+        data: { state, dynamic, resting: id === "__start__->supervisor" && runStatus !== "running" && visited.length === 0, onArrive: id === activeId ? arrive : undefined },
+      };
+    });
+  }, [visited, shown, active, nodeStats, runStatus, arrive]);
+
+  return (
+    <div ref={wrapper} className="h-full w-full">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        fitView
+        fitViewOptions={{ padding: 0.06 }}
+        nodesDraggable={false}
+        nodesConnectable={false}
+        nodesFocusable={false}
+        edgesFocusable={false}
+        elementsSelectable={false}
+        panOnDrag={false}
+        zoomOnScroll={false}
+        zoomOnPinch={false}
+        zoomOnDoubleClick={false}
+        preventScrolling={false}
+        minZoom={0.4}
+        aria-label="Graphe du workflow multi-agent"
+      >
+        <Background variant={BackgroundVariant.Dots} gap={16} size={1.6} color="var(--color-grid)" />
+      </ReactFlow>
+    </div>
+  );
+}
+
+function StatusLine() {
+  const status = useRunStore((s) => s.status);
+  const visited = useRunStore((s) => s.visited);
+  const nodeStats = useRunStore((s) => s.nodeStats);
+  const route = useRunStore((s) => s.route);
+  const totalMs = useRunStore((s) => s.totalMs);
+
+  let text = "Prêt : posez une question pour lancer le routage.";
+  if (status === "running") {
+    const current = [...visited].reverse().find((n) => nodeStats[n]?.status === "running");
+    const score = route?.scores?.[route.intent as "rag" | "sql" | "web"];
+    text = [
+      current ? `${nodeLabel(current)} en cours` : "démarrage",
+      route ? `intent = ${route.intent}${score == null ? "" : ` (${formatScore(score)})`}` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  } else if (visited.length) {
+    text = `${visited.map(nodeLabel).join(" → ")}${totalMs != null ? ` · ${formatSeconds(totalMs)}` : ""}${status === "error" ? " · échec" : ""}`;
+  }
+  return (
+    <p aria-live="polite" className="truncate font-mono text-xs text-muted">
+      {text}
+    </p>
+  );
+}
+
+export function WorkflowBand() {
+  return (
+    <section aria-labelledby="routing-title" className="flex h-[232px] shrink-0 flex-col overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="flex items-center gap-3 border-b border-line px-3 py-2">
+        <h2 id="routing-title" className="shrink-0 font-mono text-xs font-semibold tracking-wider text-primary">
+          ROUTAGE TEMPS RÉEL
+        </h2>
+        <div className="min-w-0 flex-1 text-right">
+          <StatusLine />
+        </div>
+      </div>
+      <div className="min-h-0 flex-1">
+        <ReactFlowProvider>
+          <Flow />
+        </ReactFlowProvider>
+      </div>
+    </section>
+  );
+}

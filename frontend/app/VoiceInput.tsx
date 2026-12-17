@@ -1,6 +1,8 @@
 import { LoaderCircle, Mic, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
+
 type Props = {
   apiBase: string;
   disabled: boolean;
@@ -93,11 +95,11 @@ export default function VoiceInput({ apiBase, disabled, onText, onError }: Props
     upload: "Transcription en cours",
   }[phase];
   return (
-    <button type="button" className="icon-button" title={label} aria-label={label}
+    <Button type="button" variant="outline" size="icon-lg" title={label} aria-label={label}
       aria-pressed={phase === "record"} onClick={toggle}
       disabled={phase === "permission" || phase === "upload" || (disabled && phase === "idle")}>
       {phase === "record" ? <Square size={18} fill="currentColor" /> :
-        phase === "idle" ? <Mic size={18} /> : <LoaderCircle size={18} />}
-    </button>
+        phase === "idle" ? <Mic size={18} /> : <LoaderCircle size={18} className="motion-safe:animate-spin" />}
+    </Button>
   );
 }

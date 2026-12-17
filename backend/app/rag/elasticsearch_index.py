@@ -231,15 +231,7 @@ class ElasticsearchHybridIndex:
         try:
             from elasticsearch import Elasticsearch
 
-            kwargs: dict[str, Any] = {"request_timeout": self.request_timeout}
-            if self.api_key and self.api_key.get_secret_value().strip():
-                kwargs["api_key"] = self.api_key.get_secret_value()
-            elif self.username and self.password:
-                kwargs["basic_auth"] = (
-                    self.username,
-                    self.password.get_secret_value(),
-                )
-            self._client = Elasticsearch(self.url, **kwargs)
+            self._client = Elasticsearch(self.url, **self._client_kwargs(self.request_timeout))
             if not self._client.ping():
                 self._unavailable = True
                 return None
@@ -247,6 +239,24 @@ class ElasticsearchHybridIndex:
             self._unavailable = True
             return None
         return self._client
+
+    def ping(self, timeout: float = 2) -> bool:
+        """Live reachability check for /health; unlike search, it never latches unavailable."""
+        try:
+            from elasticsearch import Elasticsearch
+
+            return bool(Elasticsearch(self.url, **self._client_kwargs(timeout)).ping())
+        except Exception:  # noqa: BLE001
+            return False
+
+    def _client_kwargs(self, timeout: float) -> dict[str, Any]:
+        """Connection options shared by the search client and the health ping."""
+        kwargs: dict[str, Any] = {"request_timeout": timeout}
+        if self.api_key and self.api_key.get_secret_value().strip():
+            kwargs["api_key"] = self.api_key.get_secret_value()
+        elif self.username and self.password:
+            kwargs["basic_auth"] = (self.username, self.password.get_secret_value())
+        return kwargs
 
     @staticmethod
     def _hit_to_document(hit: dict[str, Any]) -> RetrievedDocument:
