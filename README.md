@@ -62,7 +62,7 @@ flowchart LR
 L'interface met en avant le chat multi-agent, les actions d'ingestion, l'etat des services et les
 informations complementaires retournees par les agents.
 
-![Interface dashboard EnergyOps-AI](images/arch.png)
+![Interface dashboard EnergyOps-AI](docs/images/arch.png)
 
 ## Alignement EnergyOps-AI
 
