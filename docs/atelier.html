@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier EnergyOps · Paiements</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e4ebf3;color:#193352;font:16px/1.5 "Avenir Next",Arial,sans-serif}
+header,nav,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:14px 4%;background:white;font-size:14px}
+header strong{margin-right:auto}button,select,input{font:inherit;cursor:pointer}
+button,select{background:transparent;color:inherit;padding:8px 14px;border:1px solid #8095ae66;border-radius:9px}
+button:hover,select:hover{border-color:currentColor}
+header [aria-pressed=true]{background:#193352;color:white}
+main,details{width:min(1160px,94%);margin:3vh auto}
+main{--ink:#f1f8ff;--muted:#aec4dc;--bg:#102743;--a:#65dddc;--line:#ffffff26;background:var(--bg);color:var(--ink);border-radius:22px;overflow:hidden;box-shadow:0 18px 44px #16396522}
+nav{padding:20px 3%;border-bottom:1px solid var(--line)}
+nav b{font-size:21px;letter-spacing:-.7px}nav span{margin-left:auto}
+small,nav span,figcaption{font-size:14px;color:var(--muted)}
+section{display:grid;grid-template-columns:26% 1fr}
+aside,article{padding:32px}
+aside{background:#8095ae10;border-right:1px solid var(--line)}
+aside button{width:100%;text-align:left;margin-top:12px;padding:15px 10px;border-color:transparent;border-bottom-color:var(--line)}
+aside strong{float:right;font-variant-numeric:tabular-nums}
+aside [aria-pressed=true]{background:color-mix(in srgb,var(--a) 12%,transparent);color:var(--a);border-color:var(--a)}
+h1{font-size:clamp(25px,3vw,40px);line-height:1.16;letter-spacing:-.04em;margin:8px 0 16px}
+figure{margin:16px 0 22px}
+svg{display:block;width:100%;color:var(--a)}
+figcaption{display:flex;justify-content:space-between}
+article p{max-width:65ch}
+output{color:var(--a);font-weight:bold}
+footer{padding:12px;border:1px solid var(--line);border-radius:15px}
+footer input{min-width:100px;flex:1;background:none;color:inherit;border:0;padding:6px;cursor:text}
+footer button{background:var(--a);color:var(--bg);font-weight:bold}
+details{padding:14px 22px;background:white;border-radius:12px}summary{cursor:pointer;font-weight:bold}
+li{margin:12px 0;max-width:85ch}
+.light{--bg:#fff;--ink:#123252;--muted:#496780;--a:#006e83;--line:#d5e2ef}
+.light section{display:flex;flex-direction:column}
+.light aside{display:flex;gap:8px;align-items:center;padding:12px 4%;flex-wrap:wrap}
+.light aside button{width:auto;margin:0}.light aside strong{margin-left:10px}
+.light article{width:min(790px,100%);margin:auto;display:flex;flex-direction:column}
+.light figure{order:2}.light footer{order:3}.light p{padding:16px;background:#edf6fb;border-radius:0 16px 16px}
+.compact article,.compact aside{padding:16px}.compact figure{max-width:550px}
+@media(max-width:760px){section{display:block}aside,article{padding:16px}aside button,.light aside button{margin:2px;padding:6px;width:auto;font-size:14px}aside strong{float:none;margin-left:6px}aside small{display:block}nav span{width:100%}footer input{flex-basis:100%}header{gap:6px}header strong{width:100%}button{padding:7px}header label{margin-left:4px}}
+@media(prefers-reduced-motion:no-preference){path{animation:draw .55s ease-out}@keyframes draw{from{stroke-dasharray:0 100}to{stroke-dasharray:100 0}}}
+</style>
+<header><strong>Atelier d’interface</strong>
+<button id="pilot" aria-pressed="true">Pilotage</button><button id="dialog" aria-pressed="false">Conversation</button>
+<label><input id="density" type="checkbox"> Compact</label>
+<label>Accent <input type="color" id="accent" value="#65dddc"></label></header>
+<main id="preview">
+<nav><svg style="width:38px" viewBox="0 0 40 32" aria-hidden="true"><path d="M1 17H10L16 4L23 28L29 17H39" stroke="currentColor" fill="none" stroke-width="4"/></svg><b>EnergyOps</b> Paiements <span>Données simulées · 15 décembre à 14 h</span></nav>
+<section>
+<aside><small>Stations · taux de refus</small><div id="stations" style="display:contents"></div></aside>
+<article aria-live="polite">
+<small id="site"></small><h1 id="title"></h1>
+<div class="row"><output id="delta"></output><small>Référence réseau à 14 h · 2,0 %</small></div>
+<figure><svg id="plot" viewBox="0 0 720 168" role="img"></svg>
+<figcaption><span>08 h</span><span>10 h</span><span>12 h</span><span>14 h</span></figcaption></figure>
+<p id="answer"></p>
+<footer><input id="draft" aria-label="Brouillon de question" value="Pourquoi ce taux de refus ?"><button id="mic">Simuler la dictée</button></footer>
+</article></section></main>
+<details open><summary>État des lieux et choix de conception</summary>
+<ol>
+<li>Le projet utilise Next.js 16 et React 19. FastAPI relie les agents de recherche documentaire, SQL, analyse et recherche web. Le chat réunit réponses, sources et traces. Son écran d’accueil décrit les outils avant de montrer une décision métier.</li>
+<li>Le tableau de bord lance une question fixe sur Visa et Mastercard à chaque ouverture. Dans Pilotage, sélectionner une station met à jour le taux, la courbe et le commentaire ensemble. Pour la production, afficher la période, le volume et la date de collecte renvoyés par le serveur.</li>
+<li>Le panneau d’activité annonce certaines connexions sans les vérifier. Réserver le statut « connecté » aux contrôles récents. Placer les traces techniques derrière un volet à ouvrir en cas d’erreur.</li>
+<li>Conversation place l’explication avant le graphique et rapproche les stations du haut de page. À privilégier pour le support sur téléphone. Garder la transcription modifiable avant envoi et afficher la source à côté de la réponse.</li>
+<li>Tester sur les deux vues le temps nécessaire pour identifier la station la plus touchée et quantifier son écart. Vérifier aussi la lecture sur mobile et la correction orale d’un code RC-51.</li>
+</ol>
+<p>Prototype local sans connexion aux services. Le bouton de dictée insère un exemple sans activer le micro. Les réglages sont temporaires.</p></details>
+<script>
+const el=id=>document.getElementById(id), main=el('preview')
+const series=[
+ ['Lyon Sud',[1.7,2,1.6,2.4,2,2.1,2.8,2.4,3.8,4.7,4.1,5.6,4.8], 'Le pic atteint 5,6 % à 13 h 30. Comparer les terminaux sur ce créneau avant d’attribuer la hausse à un réseau de cartes.'],
+ ['Nantes Est',[2.1,2.4,2.5,2.1,2,1.9,2.3,2.7,3.2,3.7,3.5,3.3,3.1], 'Le taux baisse depuis 12 h 30. Il reste supérieur à la référence du réseau.'],
+ ['Lille Nord',[2.3,2.7,2.1,2,1.6,1.4,2,1.8,2.1,1.8,1.4,1.5,1.6], 'Le taux reste sous la référence depuis 12 h 30. Vérifier le nombre de transactions avant de conclure à une amélioration.']]
+const fmt=n=>n.toFixed(1).replace('.',',')
+function show(index){
+ const [name,data,note]=series[index], rate=data.at(-1), diff=rate-2
+ Array.from(el('stations').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ el('site').textContent=name+' · Paiements par carte'
+ el('title').textContent=fmt(rate)+' % de paiements refusés'
+ el('delta').textContent=(diff>0?'+':'')+fmt(diff)+' pt'
+ el('answer').textContent=note
+ const plot=el('plot')
+ plot.setAttribute('aria-label','Taux par demi-heure de 8 h à 14 h en pourcentage : '+data.map(fmt).join(' / '))
+ const points=data.map((n,i)=>(8+i*58)+' '+(158-25*n)).join(' L')
+ plot.innerHTML='<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".32"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>'+
+ [1,2,3,4,5,6].map(n=>'<line x1="0" x2="720" y1="'+(158-25*n)+'" y2="'+(158-25*n)+'" stroke="'+(n===2?'var(--muted)':'var(--line)')+'" stroke-dasharray="5 5"/>').join('')+
+ '<path d="M'+points+' V158 H8Z" fill="url(#fade)"/><path pathLength="100" d="M'+points+'" stroke="currentColor" stroke-width="4" fill="none" stroke-linejoin="round"/>'+
+ data.map((n,i)=>'<circle cx="'+(8+i*58)+'" cy="'+(158-25*n)+'" r="5" fill="currentColor"><title>'+ (8+Math.floor(i/2))+' h '+(i%2?'30':'00')+' · '+fmt(n)+' %</title></circle>').join('')
+}
+series.forEach(([name,data],i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=name+' <strong>'+fmt(data.at(-1))+' %</strong>'
+ b.onclick=()=>show(i)
+ el('stations').append(b)
+})
+show(0)
+for(const id of ['pilot','dialog']) el(id).onclick=()=>{
+ main.classList.toggle('light',id==='dialog')
+ for(const key of ['pilot','dialog'])el(key).setAttribute('aria-pressed',key===id)
+ main.style.removeProperty('--a')
+ el('accent').value=id==='dialog'?'#006e83':'#65dddc'
+}
+el('density').onchange=e=>main.classList.toggle('compact',e.target.checked)
+el('accent').oninput=e=>main.style.setProperty('--a',e.target.value)
+el('mic').onclick=()=>{el('draft').value='Compare les refus Visa et Mastercard depuis midi.';el('draft').focus()}
+</script></html>

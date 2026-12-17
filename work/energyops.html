@@ -1,0 +1,127 @@
+<div id="energyops-lab" class="viz-carousel" aria-label="EnergyOps AI" data-previous-label="Précédent" data-next-label="Suivant">
+<section data-variant="Conversation"><div class="eo" aria-label="Espace assistant"></div></section>
+<section data-variant="Pilotage" hidden><div class="eo control" aria-label="Espace pilotage"></div></section>
+</div>
+<style>
+.eo{--paper:light-dark(#fff,#112336);--bg:light-dark(#edf3f7,#0b1928);--ink:light-dark(#102b40,#eef8ff);--sub:light-dark(#51697b,#b1c6d6);--edge:light-dark(#dce5eb,#30475a);font:14px/1.5 Inter,system-ui;color:var(--ink);background:var(--paper);border:1px solid var(--edge);border-radius:18px;overflow:hidden;container-type:inline-size}
+.eo.control{color-scheme:dark;--paper:#102743;--bg:#0b1c31;--ink:#eef7ff;--sub:#b3c9df;--edge:#29435c}
+.eo *{box-sizing:border-box}
+.eo .shell{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:605px}
+.eo.control .shell{display:flex;flex-direction:column}
+.eo nav{background:var(--bg);padding:22px 14px;display:flex;flex-direction:column;gap:6px}
+.eo.control nav,.eo header,.eo footer,.eo .brand,.eo .tiles,.eo .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.eo.control nav{flex-direction:row;padding:14px 20px}
+.eo .brand{font-size:18px;letter-spacing:-.7px;font-weight:720;padding:6px;margin:0 auto 20px 0}
+.eo.control .brand{margin-bottom:0}
+.eo .brand svg,.eo .spark{color:var(--tone)}
+.eo button,.eo input{font:inherit;color:inherit;background:transparent;border:0;min-width:0}
+.eo button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 12px;border-radius:var(--r);font-size:13px;font-weight:550;min-height:42px}
+.eo nav button{justify-content:flex-start}
+.eo button:hover,.eo button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 15%,var(--paper))}
+.eo button[aria-pressed=true]{box-shadow:inset 3px 0 var(--tone);font-weight:700}
+.eo main{display:flex;flex-direction:column;flex:1;min-width:0}
+.eo header{padding:18px 5%;border-bottom:1px solid var(--edge);justify-content:space-between}
+.eo small{color:var(--sub);font-size:12px}
+.eo article{padding:26px 6%;flex:1;overflow-wrap:anywhere}
+.eo h2{color:inherit;font:650 clamp(22px,3.4cqw,32px)/1.22 Inter,system-ui;letter-spacing:-.04em;margin:8px 0 16px}
+.eo p{margin:10px 0}
+.eo .bubble{margin:0 0 24px auto;width:fit-content;background:var(--bg);padding:12px 17px;border-radius:var(--r) var(--r) 3px var(--r)}
+.eo .tiles button{border:1px solid var(--edge);flex:1 1 124px;justify-content:space-between}
+.eo .tiles{margin:18px 0}
+.eo .track{height:10px;border-radius:5px;background:var(--bg);overflow:hidden}
+.eo .track div{height:100%;background:var(--tone);border-radius:5px}
+.eo .line{display:grid;grid-template-columns:88px 1fr 54px;margin:14px 0;font-variant-numeric:tabular-nums}
+.eo form{margin:0 5% 22px;padding:12px;border:1px solid var(--edge);border-radius:var(--r);box-shadow:0 6px 24px #062e4c0d}
+.eo form input{width:100%;padding:8px;font-size:16px}
+.eo footer{margin-top:8px}
+.eo footer small{margin-right:auto}
+.eo .send{background:var(--tone);color:var(--on);border-radius:50%}
+.eo summary{color:var(--sub);font-size:13px;margin-top:16px}
+@container(max-width:680px){.eo .shell{display:flex;flex-direction:column;min-height:690px}.eo nav,.eo.control nav{flex-direction:row;flex-wrap:wrap;padding:10px;gap:4px}.eo .brand{width:100%;margin-bottom:0}.eo nav button{padding:6px 8px}.eo article{padding:18px 5%}.eo .line{grid-template-columns:80px 1fr 48px}.eo footer small{width:100%}}
+</style>
+<script>
+(()=>{
+const root=document.getElementById('energyops-lab')
+const stations=['Lyon Sud','Nantes Est','Lille Nord']
+const rates=[[5.4,4.2],[3.6,2.6],[1.8,1.4]]
+const fmt=x=>x.toFixed(1).replace('.',',')+' %'
+const icon=name=>'<i aria-hidden="true" data-lucide="'+name+'"></i>'
+const views=['Assistant','Pilotage','Documents']
+const state=[{page:0,site:0},{page:1,site:0}]
+const draws=[]
+root.querySelectorAll('.eo').forEach((app,i)=>{
+const s=state[i]
+app.innerHTML=`<div class="shell"><nav><div class="brand"><svg width="30" height="30" viewBox="0 0 32 32"><path d="M1 17H8L13 5L19 27L24 14H31" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" fill="none"/></svg>EnergyOps AI</div>
+${views.map((v,k)=>'<button data-page="'+k+'">'+icon(['messages-square','chart-no-axes-column','files'][k])+v+'</button>').join('')}</nav>
+<main><header><b></b><small>Démo · Données simulées</small></header>
+<article aria-live="polite"></article>
+<form><input aria-label="Question" placeholder="Posez une question sur vos stations…" maxlength="180" required>
+<footer><small>Claude Haiku 5.5</small><button type="button" data-voice>${icon('mic')} Simuler la dictée</button><button aria-label="Envoyer" class="send">${icon('arrow-up')}</button></footer></form></main></div>`
+const q=x=>app.querySelector(x),panel=q('article'),input=q('input')
+let question=''
+function draw(){
+const n=s.site, name=stations[n], vals=rates[n], avg=(vals[0]+vals[1])/2
+q('header b').textContent=views[s.page]+' / '+(s.page===2?'Procédures':name)
+app.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.page===s.page))
+const tiles='<div class="tiles">'+stations.map((v,j)=>'<button data-site="'+j+'" aria-pressed="'+(j===n)+'">'+v+' <b>'+fmt((rates[j][0]+rates[j][1])/2)+'</b></button>').join('')+'</div>'
+const bars=vals.map((v,j)=>'<div class="line"><span>'+['Visa','Mastercard'][j]+'</span><div class="track"><div style="width:'+v/6*100+'%;opacity:'+(j?0.65:1)+'"></div></div><b>'+fmt(v)+'</b></div>').join('')
+const technical=/rc.?51|procédure|document/i.test(question)
+const doc='<h2>Code RC-51</h2><p>Le paiement a été refusé pour provision insuffisante. Proposez un autre moyen de paiement au client.</p><small>Guide des refus de paiement · Fiche 51 · Exemple</small>'
+if(s.page===2)panel.innerHTML='<small>Base documentaire</small>'+doc+'<div class="tiles"><button data-ask>Interroger cette fiche ↗</button></div><details><summary>Guide des terminaux · Diagnostic</summary><p>Comparer les refus par terminal et relever les heures des incidents avant de contacter le support.</p></details>'
+else if(s.page===1)panel.innerHTML='<small>Réseau · Taux de refus à 14 h</small>'+tiles+'<h2>'+name+' · '+fmt(avg)+' de refus</h2>'+bars+'<p>Référence réseau · 2,0 %</p><button data-compare>Analyser avec l’assistant ↗</button>'
+else{
+panel.innerHTML='<div class="bubble"></div><b class="spark">✦</b> <b>EnergyOps</b>'+(technical?doc:'<h2>'+name+' affiche '+fmt(avg)+' de refus.</h2><p>Le taux de refus Visa dépasse celui de Mastercard de '+fmt(vals[0]-vals[1]).replace(' %','')+' point'+(vals[0]-vals[1]>1.01?'s':'')+'.</p>'+bars+'<details><summary>Source et calcul</summary><p>Transactions simulées de 13 h à 14 h · 500 paiements par réseau. Le taux correspond au nombre de refus divisé par le nombre de tentatives.</p></details>')+'<div class="tiles"><button data-page="1">Comparer les stations ↗</button><button data-ask>Code RC-51</button></div>'
+q('.bubble').textContent=question||'Compare les refus Visa et Mastercard à '+name+'.'
+}
+app.querySelectorAll('button,summary').forEach(b=>b.classList.add('cursor-interaction'))
+}
+draws.push(draw)
+function update(){draw();window.openai?.setWidgetState?.({modelContent:{views:state},privateContent:null})?.catch(()=>{})}
+app.onclick=e=>{
+const b=e.target.closest('button')
+if(!b||b.classList.contains('send'))return
+const d=b.dataset
+if('voice' in d){input.value='Que signifie le code RC-51 ?';input.focus();return}
+if('site' in d){s.site=+d.site;question=''}
+if('page' in d)s.page=+d.page
+if('ask' in d){question='Que signifie le code RC-51 ?';s.page=0}
+if('compare' in d){question='';s.page=0}
+update()
+}
+q('form').onsubmit=e=>{
+e.preventDefault()
+question=input.value.trim()
+if(!question)return
+const idx=stations.findIndex(v=>question.toLowerCase().includes(v.split(' ')[0].toLowerCase()))
+if(idx>=0)s.site=idx
+input.value='';s.page=0;update()
+if(!/refus|paiement|visa|mastercard|rc.?51|document|procédure|station/i.test(question)){
+panel.innerHTML='<h2>Démo de l’assistant</h2><p>Deux exemples sont disponibles.</p><button data-compare>Comparer les refus</button><button data-ask>Comprendre RC-51</button>'
+}
+}
+const theme={accent:i?'#58d8d1':'#0a8386',radius:14}
+function paint(){
+app.style.setProperty('--tone',theme.accent)
+app.style.setProperty('--r',theme.radius+'px')
+app.style.setProperty('--on',i?'#082236':'#ffffff')
+}
+paint();draw()
+if(globalThis.Tweak){
+const t=new Tweak({container:app,onChange:paint})
+t.addColorPicker(theme,'accent',{label:'Couleur principale',reference:'--tone'})
+t.addSlider(theme,'radius',{label:'Arrondi',min:0,max:26,unit:'px'})
+}
+})
+function restore(saved){
+state.forEach((s,i)=>{
+const v=saved?.modelContent?.views?.[i]
+if(v&&Number.isInteger(v.page)&&views[v.page]&&Number.isInteger(v.site)&&stations[v.site]){
+s.page=v.page;s.site=v.site;draws[i]()
+}
+})
+}
+restore(window.openai?.widgetState)
+window.addEventListener('openai:set_globals',e=>restore(e.detail?.globals?.widgetState))
+globalThis.lucide?.createIcons({attrs:{width:17,height:17}})
+})()
+</script>
