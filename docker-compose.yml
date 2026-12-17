@@ -35,8 +35,10 @@ services:
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 10s
-      timeout: 5s
-      retries: 5
+      # mongosh is a Node process: it alone can exceed 5s when the Docker VM is busy
+      timeout: 15s
+      retries: 10
+      start_period: 60s
 
   # Runtime event store.
   # Redis garde les evenements recents du dashboard interne:
@@ -76,8 +78,9 @@ services:
       test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
       interval: 10s
       timeout: 5s
-      retries: 10
-      # ES takes 1-2 min to boot on a 4 GB Docker VM; failed checks during this window don't count
+      # ES boots in 1-2 min on an idle 4 GB Docker VM, but took ~8 min with other stacks running:
+      # 180s grace + 40 x 10s retries waits up to ~10 min before compose gives up
+      retries: 40
       start_period: 180s
 
   # API FastAPI.
