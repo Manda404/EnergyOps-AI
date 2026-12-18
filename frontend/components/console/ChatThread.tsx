@@ -6,13 +6,13 @@ import { Streamdown } from "streamdown";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { QUICK_PROMPTS, nodeLabel } from "@/lib/config";
+import { CAPABILITIES, QUICK_PROMPTS, nodeLabel } from "@/lib/config";
 import { type Message, useRunStore } from "@/lib/store";
 import type { NodeId } from "@/lib/types";
 import { cn, formatSeconds } from "@/lib/utils";
 
 import { Complements } from "./Complements";
-import { useAsk } from "./useAsk";
+import { useAsk, useBlockedReason } from "./useAsk";
 
 const ANSWER_STYLES =
   "text-[15px] leading-relaxed [&_a]:text-primary [&_a]:underline [&_li]:my-0.5 [&_ol]:my-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-2 [&_strong]:font-semibold [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5";
@@ -90,28 +90,44 @@ function LiveAnswer() {
 function EmptyState() {
   const ask = useAsk();
   const running = useRunStore((s) => s.status === "running");
+  const blocked = useBlockedReason();
+  const disabled = running || !!blocked;
   return (
-    <Card className="mx-auto mt-6 w-full max-w-2xl p-5">
-      <p className="text-lg font-semibold">Pilotez vos opérations stations avec des agents IA.</p>
-      <p className="mt-1 text-sm text-muted">
-        Une question en langage courant : le routeur choisit les agents (documentation, données SQL, analyse, web) et vous voyez le workflow
-        s&apos;exécuter en direct.
+    <section className="mx-auto my-4 w-full max-w-5xl rounded-xl border border-dashed border-primary-border bg-surface p-6 sm:p-8">
+      <h2 className="text-2xl font-bold text-text">Pilotez vos opérations stations avec des agents IA.</h2>
+      <p className="mt-2 text-[15px] leading-relaxed text-muted">
+        EnergyOps-AI transforme les questions métier en recherches documentaires, requêtes SQL contrôlées, analyses visuelles et veille web
+        exploitable. Le routeur choisit les agents, et vous suivez le workflow en direct.
       </p>
-      <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        {QUICK_PROMPTS.map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            disabled={running}
-            onClick={() => void ask(item.prompt)}
-            className="flex min-h-9 flex-col items-start gap-1 rounded-md border border-line bg-panel p-3 text-left hover:border-primary-border hover:bg-primary-tint disabled:opacity-50"
-          >
-            <span className="font-mono text-[11px] font-semibold tracking-wider text-primary uppercase">{item.label}</span>
-            <span className="text-sm">{item.prompt}</span>
-          </button>
+
+      <div className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+        {CAPABILITIES.map((item) => (
+          <div key={item.label} className="border-l-2 border-primary-border pl-4">
+            <p className="font-mono text-xs font-semibold tracking-wider text-primary uppercase">{item.label}</p>
+            <p className="mt-1 text-[15px] text-text">{item.text}</p>
+          </div>
         ))}
       </div>
-    </Card>
+
+      <div className="mt-7 border-t border-line pt-6">
+        <p className="font-mono text-xs font-semibold tracking-wider text-muted uppercase">Prompts rapides</p>
+        <p className="mt-1 text-sm text-muted">Choisissez un scénario pour tester un agent précis.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {QUICK_PROMPTS.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              disabled={disabled}
+              onClick={() => void ask(item.prompt)}
+              className="flex min-h-[88px] flex-col items-start gap-2 rounded-lg border border-line bg-panel p-4 text-left transition-colors hover:border-primary-border hover:bg-primary-tint disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span className="font-mono text-[11px] font-semibold tracking-wider text-primary uppercase">{item.label}</span>
+              <span className="text-[15px] font-semibold text-text">{item.prompt}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -122,7 +138,8 @@ export function ChatThread() {
   const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" });
+    // Keep the welcome block at the top: only follow the thread once it has content.
+    if (messages.length || live) end.current?.scrollIntoView({ block: "end" });
   }, [messages.length, answer, live]);
 
   return (

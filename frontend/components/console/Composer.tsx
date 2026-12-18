@@ -1,6 +1,6 @@
 "use client";
 
-import { Send } from "lucide-react";
+import { OctagonAlert, Send } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import VoiceInput from "@/app/VoiceInput";
@@ -9,12 +9,14 @@ import { Input } from "@/components/ui/input";
 import { API_BASE } from "@/lib/config";
 import { useRunStore } from "@/lib/store";
 
-import { useAsk } from "./useAsk";
+import { useAsk, useBlockedReason } from "./useAsk";
 
 export function Composer() {
   const [draft, setDraft] = useState("");
   const [voiceError, setVoiceError] = useState<string | null>(null);
-  const running = useRunStore((s) => s.status === "running");
+  const busy = useRunStore((s) => s.status === "running");
+  const blocked = useBlockedReason();
+  const running = busy || !!blocked;
   const ask = useAsk();
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -26,6 +28,12 @@ export function Composer() {
 
   return (
     <form onSubmit={submit} className="shrink-0 rounded-lg border border-line bg-panel p-2">
+      {blocked && (
+        <p role="alert" className="mb-2 flex items-start gap-2 rounded-md border border-ko bg-ko-bg px-3 py-2 text-sm text-ko-text">
+          <OctagonAlert size={16} aria-hidden className="mt-0.5 shrink-0" />
+          {blocked}
+        </p>
+      )}
       <div className="flex items-center gap-2">
         <label htmlFor="question" className="sr-only">
           Votre question

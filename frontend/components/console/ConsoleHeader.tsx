@@ -8,12 +8,14 @@ import { useRunStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 import { NAV_ITEMS } from "./nav";
+import { useBlockedReason } from "./useAsk";
 import { useDrawers } from "./ui-store";
 
 export function ConsoleHeader() {
   const pathname = usePathname() ?? "";
   const running = useRunStore((s) => s.status === "running");
   const toggle = useDrawers((s) => s.toggle);
+  const blocked = useBlockedReason();
   const hasMessages = useRunStore((s) => s.messages.length > 0);
   const openConversation = useRunStore((s) => s.openConversation);
   const section = pathname === "/chat" ? "WORKFLOW" : (NAV_ITEMS.find((item) => pathname.startsWith(item.href))?.label ?? "").toUpperCase();
@@ -37,11 +39,11 @@ export function ConsoleHeader() {
         <span
           className={cn(
             "inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-xs",
-            running ? "border-run bg-run-bg text-run-text" : "border-line bg-surface text-ok-text",
+            running ? "border-run bg-run-bg text-run-text" : blocked ? "border-ko bg-ko-bg text-ko-text" : "border-line bg-surface text-ok-text",
           )}
         >
-          <span aria-hidden className={cn("size-2 rounded-full", running ? "animate-blink-slow bg-run" : "bg-ok")} />
-          {running ? "run en cours" : "prêt"}
+          <span aria-hidden className={cn("size-2 rounded-full", running ? "animate-blink-slow bg-run" : blocked ? "bg-ko" : "bg-ok")} />
+          {running ? "run en cours" : blocked ? "bloqué" : "prêt"}
         </span>
         {pathname === "/chat" && (
           <Button variant="outline" size="sm" disabled={running || !hasMessages} onClick={() => openConversation(null, [])}>

@@ -121,7 +121,7 @@ function pick(question: string, forced: string | null): "rag" | "sql" | "web" {
   if (forced === "rag" || forced === "sql" || forced === "web") return forced;
   const q = question.toLowerCase();
   if (/(internet|actualit|web|borne)/.test(q)) return "web";
-  if (/(incident|station|combien|nombre|sql)/.test(q)) return "sql";
+  if (/(incident|station|combien|nombre|sql|heartbeat|site)/.test(q)) return "sql";
   return "rag";
 }
 

@@ -283,5 +283,13 @@ export const useRunStore = create<State>()((set, get) => {
   };
 });
 
+/** Why a question may not be sent now, or null when every service reports ok. */
+export function blockedReason(health: Record<Service, ServiceState> | null): string | null {
+  if (!health) return "Vérification des services en cours…";
+  const failing = SERVICES.filter((service) => health[service] !== "ok");
+  if (!failing.length) return null;
+  return `Envoi bloqué : ${failing.map((s) => `${s} (${health[s] === "down" ? "down" : "inconnu"})`).join(", ")}. Corrigez ces services (panneau STATUS) avant de lancer une requête.`;
+}
+
 export const isDegraded = (health: Record<Service, ServiceState> | null) =>
   !!health && SERVICES.some((service) => health[service] === "down");

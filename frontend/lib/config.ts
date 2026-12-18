@@ -43,10 +43,20 @@ export const BASE_EDGES: [NodeId, NodeId][] = [
 
 export const ROUTE_AGENTS = ["rag", "sql", "web"] as const;
 
+/** What the assistant can do, shown on the empty chat. */
+export const CAPABILITIES = [
+  { label: "Documents", text: "Procédures, manuels et codes erreur interrogés par RAG hybride (BM25 + vecteurs)." },
+  { label: "Données SQL", text: "Stations, transactions, incidents, tickets SLA et interventions, en lecture seule." },
+  { label: "Visualisation", text: "Résultats agrégés et mis en graphique directement sous la réponse." },
+  { label: "Web", text: "Compléments externes via Tavily ou You.com quand l'information n'est pas en interne." },
+];
+
+// Taken from data/evaluation/agent_eval.csv: each one is known to route to its agent and hit real data.
 export const QUICK_PROMPTS = [
-  { label: "RAG documentaire", prompt: "Que signifie le code RC-51 ?" },
-  { label: "SQL analytics", prompt: "Montre le nombre d'incidents par station en France." },
-  { label: "Recherche web", prompt: "Cherche sur internet les actualités récentes sur les bornes de recharge." },
+  { label: "RAG documentaire", prompt: "Quelle est la procédure pour forcer le settlement d'un batch hors ligne ?" },
+  { label: "SQL supervision", prompt: "Liste les sites sans heartbeat depuis plus de 15 minutes." },
+  { label: "Analyse visuelle", prompt: "Montre le nombre d'incidents par station en France." },
+  { label: "Recherche web", prompt: "Cherche sur internet les dernières actualités sur le paiement carburant en France." },
 ];
 
 export const nodeLabel = (node: NodeId) => NODES[node].label;
