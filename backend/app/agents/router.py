@@ -1,5 +1,7 @@
 """Route user questions to the EnergyOps-AI specialist agents."""
 
+import re
+
 from pydantic import BaseModel
 
 from backend.app.agents.prompts import ROUTER_SYSTEM_PROMPT, ROUTER_USER_PROMPT_TEMPLATE
@@ -14,25 +16,47 @@ class RouteDecision(BaseModel):
     reasoning_summary: str
 
 
-DOCUMENTATION_TERMS = {
-    "procedure",
+# Keyword fallback, used when the LLM router is off or fails. Terms are matched as whole words
+# (see _has), so "hors" no longer fires inside "hors ligne" and "web" not inside "webhook".
+# The question's form decides between documentation and data: a procedure question that
+# mentions a batch or a pump is still documentation; SQL needs a request for data values.
+DOC_CUES = {
     "procédure",
+    "procedure",
+    "que signifie",
+    "signifie",
+    "signification",
+    "que faire",
+    "comment",
+    "explique",
+    "qu'est-ce",
+    "délai de réponse",
     "sop",
     "manuel",
     "manual",
-    "code",
-    "rc-",
-    "terminal",
-    "offline",
-    "hors ligne",
     "dépannage",
+    "escalade",
 }
-SQL_TERMS = {
+DOC_TOPICS = {"code", r"rc-\d+", "terminal", "offline", "hors ligne"}
+DATA_ASKS = {
+    "liste",
+    "montre",
+    "affiche",
+    "combien",
+    "nombre",
+    "quels",
+    "quelles",
+    "y a-t-il",
+    "trace",
+    "depuis quand",
     "statut",
+}
+DATA_ENTITIES = {
     "station",
     "stations",
     "site",
     "sites",
+    "transaction",
     "transactions",
     "vente",
     "ventes",
@@ -47,27 +71,25 @@ SQL_TERMS = {
     "tickets",
     "sla",
     "intervention",
-    "technicien",
-    "terrain",
+    "interventions",
     "pompe",
     "pompes",
     "alerte",
-    "alert",
+    "alertes",
+    "terminaux",
+    "refus",
+    "refusées",
     "settlement",
     "batch",
-    "région",
-    "region",
-    "dernières",
+    "batches",
 }
 ANALYSIS_TERMS = {
-    "nombre",
-    "combien",
     "par station",
     "par site",
     "par région",
     "par region",
-    "region",
-    "région",
+    "par équipe",
+    "par equipe",
     "répartition",
     "repartition",
     "évolution",
@@ -81,12 +103,7 @@ ANALYSIS_TERMS = {
     "volume",
     "performance",
     "kpi",
-    "sla",
-    "hors",
-    "intervention",
-    "interventions",
-    "équipe",
-    "equipe",
+    "hors sla",
     "diagramme",
     "graphique",
     "courbe",
@@ -94,15 +111,7 @@ ANALYSIS_TERMS = {
     "visualise",
     "visualiser",
 }
-WEB_TERMS = {
-    "internet",
-    "web",
-    "actualité",
-    "actualite",
-    "latest",
-    "récent",
-    "recent",
-}
+WEB_TERMS = {"internet", "web", "actualité", "actualités", "actualite", "actualites", "latest"}
 ALLOWED_AGENTS = ("rag", "sql", "analysis", "web")
 
 
@@ -133,6 +142,11 @@ def _route_with_llm(
     )
 
 
+def _has(text: str, terms: set[str]) -> bool:
+    """Whether any term occurs as whole words (terms may be regex fragments, e.g. rc-\\d+)."""
+    return any(re.search(rf"(?<!\w){term}(?!\w)", text) for term in terms)
+
+
 def route_query(
     query: str,
     llm_client: LLMClient | None = None,
@@ -146,25 +160,35 @@ def route_query(
             return decision
 
     q = query.lower()
-    selected: list[str] = []
-    asks_for_web = any(term in q for term in WEB_TERMS)
-    if asks_for_web and not web_search_enabled:
+    if _has(q, WEB_TERMS):
+        if not web_search_enabled:
+            return RouteDecision(
+                intent="web_unavailable",
+                selected_agents=["rag"],
+                reasoning_summary=(
+                    "Web search was requested but is disabled, so documentation fallback was "
+                    "selected."
+                ),
+            )
+        # An explicit request for external sources: words like "carburant" are its topic,
+        # not a request for internal data.
         return RouteDecision(
-            intent="web_unavailable",
-            selected_agents=["rag"],
-            reasoning_summary=(
-                "Web search was requested but is disabled, so documentation fallback was selected."
-            ),
+            intent="web",
+            selected_agents=["web"],
+            reasoning_summary="Explicit request for external or recent information.",
         )
-    if any(term in q for term in DOCUMENTATION_TERMS):
-        selected.append("rag")
-    if any(term in q for term in SQL_TERMS):
-        selected.append("sql")
-    if any(term in q for term in ANALYSIS_TERMS):
-        selected.append("analysis")
-    if web_search_enabled and asks_for_web:
-        selected.append("web")
 
+    doc_question = _has(q, DOC_CUES)
+    data_ask = _has(q, DATA_ASKS)
+    analysis = _has(q, ANALYSIS_TERMS)
+    selected: list[str] = []
+    if doc_question or (_has(q, DOC_TOPICS) and not data_ask and not analysis):
+        selected.append("rag")
+    # The analysis agent aggregates SQL data, so it always comes with sql.
+    if analysis or (_has(q, DATA_ENTITIES) and (data_ask or not doc_question)):
+        selected.append("sql")
+    if analysis:
+        selected.append("analysis")
     if not selected:
         selected = ["rag"]
 

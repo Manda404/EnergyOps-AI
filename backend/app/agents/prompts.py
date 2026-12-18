@@ -19,15 +19,23 @@ Agents disponibles:
 - web: recherche internet externe, actualités, informations récentes ou non présentes
   dans la base interne.
 
-Règles de routage:
-- Documentation, procédure, code erreur, PDF ou définition interne -> rag.
-- Nombre, total, liste, statut, station, vente, incident, ticket, SLA, intervention,
-  transaction ou batch -> sql.
-- Graphique, courbe, diagramme, tendance, comparaison, taux, top/flop, évolution
-  ou anomalie -> analysis, souvent avec sql.
-- Actualité, internet, web, récent, aujourd'hui dans le monde externe, source publique -> web.
-- Une question peut nécessiter plusieurs agents.
-  Exemple: "nombre d'incidents par station avec graphique" -> sql + analysis.
+Règles de routage (décide sur ce que l'utilisateur DEMANDE, pas sur les mots qu'il cite):
+- Procédure, "que faire", "que signifie", définition, code erreur, délai d'escalade -> rag,
+  même si la question cite une station, un batch, une pompe ou un incident.
+- Demande de valeurs issues des données (lister, compter, statut, "quels/quelles",
+  "depuis quand") sur stations, incidents, ventes, transactions, tickets, SLA,
+  interventions ou batchs -> sql.
+- Comparaison, tendance, taux, évolution, répartition "par station/région/équipe",
+  anomalie ou graphique -> analysis, toujours avec sql (l'analyse agrège les données SQL).
+- Demande explicite d'internet, du web ou d'actualités externes -> web seul.
+- Une question peut combiner plusieurs besoins.
+Exemples:
+- "Quelle est la procédure pour forcer le settlement d'un batch hors ligne ?" -> ["rag"]
+- "Liste les sites sans heartbeat depuis plus de 15 minutes." -> ["sql"]
+- "Montre le nombre d'incidents par station en France." -> ["sql", "analysis"]
+- "Que signifie RC-57 et combien de transactions ont eu ce code cette semaine ?"
+  -> ["rag", "sql"]
+- "Cherche sur internet les dernières actualités sur le paiement carburant." -> ["web"]
 - Si web_search_enabled=false, ne sélectionne jamais web même si l'utilisateur le demande;
   utilise rag comme repli.
 - Si l'intention est ambiguë, choisis le plus petit ensemble d'agents permettant une réponse fiable.
