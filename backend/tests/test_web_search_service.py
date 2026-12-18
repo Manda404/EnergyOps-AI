@@ -109,3 +109,32 @@ def test_auto_provider_prefers_you_when_available(monkeypatch):
     )
 
     assert WebSearchService(settings).search("test") == "you-called"
+
+
+def test_you_search_reads_results_nested_by_section(monkeypatch):
+    """Current You.com shape: {"results": {"web": [...], "news": [...]}} (it returned 0 hits)."""
+    payload = {
+        "results": {
+            "web": [
+                {
+                    "title": "Prix des carburants",
+                    "url": "https://www.prix-carburants.gouv.fr/actualites/",
+                    "description": "Site du ministère.",
+                    "snippets": ["Evolution des marges."],
+                }
+            ],
+            "news": [{"title": "Paiement", "url": "https://example.com/n", "description": "N"}],
+        },
+        "metadata": {"query": "q"},
+    }
+    monkeypatch.setattr(
+        "backend.app.services.web_search_service.requests.post",
+        lambda *a, **k: FakeResponse(payload),
+    )
+    settings = Settings(web_search_provider="you", you_api_key=SecretStr("k"))
+
+    response = WebSearchService(settings).search("actualités paiement carburant", max_results=5)
+
+    assert [r.title for r in response.results] == ["Prix des carburants", "Paiement"]
+    assert response.results[0].snippet == "Site du ministère."
+    assert response.answer != "Aucun résultat web exploitable n'a été retourné."

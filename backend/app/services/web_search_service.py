@@ -158,11 +158,15 @@ class WebSearchService:
     @staticmethod
     def _extract_you_results(payload: dict[str, Any]) -> list[dict[str, Any]]:
         """Extract search results from the known You.com response variants."""
-        if isinstance(payload.get("results"), list):
-            return payload["results"]
+        results = payload.get("results")
+        if isinstance(results, list):
+            return results
+        # Current API nests sections under "results" ({"results": {"web": [...], "news": [...]}});
+        # older responses put them at the top level.
+        container = results if isinstance(results, dict) else payload
         hits: list[dict[str, Any]] = []
         for section_name in ("web", "news"):
-            section = payload.get(section_name)
+            section = container.get(section_name)
             if isinstance(section, list):
                 hits.extend(section)
             elif isinstance(section, dict) and isinstance(section.get("results"), list):
