@@ -120,9 +120,10 @@ services:
     build:
       context: .
       dockerfile: docker/frontend.Dockerfile
-    environment:
-      # Le navigateur de l'utilisateur appelle le backend expose sur localhost.
-      NEXT_PUBLIC_API_BASE_URL: http://localhost:8002
+      args:
+        # Le navigateur de l'utilisateur appelle le backend expose sur localhost.
+        # Valeur figee dans le bundle au build : changer l'URL demande un `make build`.
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8002
     ports:
       - "3002:3002"
     depends_on:

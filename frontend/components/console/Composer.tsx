@@ -3,7 +3,7 @@
 import { OctagonAlert, Send } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
-import VoiceInput from "@/app/VoiceInput";
+import VoiceInput from "./VoiceInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { API_BASE } from "@/lib/config";

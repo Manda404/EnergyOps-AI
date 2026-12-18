@@ -198,14 +198,14 @@ class HybridRAGRetriever:
         return np.dot(self._dense_embeddings, query_embedding[0])
 
     def _embed_texts(self, texts: list[str]) -> np.ndarray | None:
-        """Embed text with the configured sentence-transformers model."""
+        """Embed text with the configured model, L2-normalised for cosine search."""
         if not texts or self.search_mode == "sparse" or self._embedding_unavailable:
             return None
         model = self._get_embedding_backend()
         if model is None:
             return None
-        embeddings = model.encode(texts, normalize_embeddings=True)
-        return np.asarray(embeddings, dtype=float)
+        embeddings = np.asarray(list(model.embed(texts)), dtype=float)
+        return embeddings / np.linalg.norm(embeddings, axis=1, keepdims=True)
 
     @property
     def dense_available(self) -> bool:
@@ -216,13 +216,14 @@ class HybridRAGRetriever:
         """Load the local embedding model lazily."""
         if self._embedding_backend is not None:
             return self._embedding_backend
+        # fastembed runs the same model through ONNX: same vectors, no PyTorch (~1.5 GB).
         try:
-            from sentence_transformers import SentenceTransformer
+            from fastembed import TextEmbedding
         except ImportError:
             self._embedding_unavailable = True
             return None
         try:
-            self._embedding_backend = SentenceTransformer(self.embedding_model)
+            self._embedding_backend = TextEmbedding(self.embedding_model)
         except Exception:  # noqa: BLE001
             self._embedding_unavailable = True
             return None

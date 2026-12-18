@@ -76,8 +76,7 @@ def configure_logging(settings: Settings | str = "INFO") -> None:
         "elastic_transport",
         "httpcore",
         "httpx",
-        "sentence_transformers",
-        "transformers",
+        "fastembed",
         "urllib3",
     ):
         logging.getLogger(logger_name).setLevel(logging.WARNING)

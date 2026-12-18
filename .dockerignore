@@ -1,12 +1,29 @@
+# Only what the two images need goes into the build context: backend/, config/, data/sample_docs,
+# frontend/ sources and pyproject.toml/README.md. Everything below is excluded.
+
 # Local installs and build output: rebuilt inside the image (macOS binaries break the Linux build)
 **/node_modules
 frontend/.next
+**/*.tsbuildinfo
 .venv
 **/__pycache__
 *.egg-info
+.pytest_cache
+.ruff_cache
 
 # Secrets: passed at runtime via docker-compose env_file, never baked into an image
 .env
+.env.*
 
+# Not needed at runtime
 .git
+.github
 logs
+docs
+notebooks
+scripts
+backend/tests
+data/evaluation
+data/synthetic
+data/vector_store
+**/.DS_Store
