@@ -47,7 +47,7 @@ export function ActivityLog() {
                   initial={{ opacity: 0, y: 4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="grid grid-cols-[58px_44px_1fr] gap-1.5"
+                  className="grid grid-cols-[8ch_5ch_minmax(0,1fr)] gap-x-2"
                 >
                   <time className="text-muted tabular-nums">{formatClock(entry.ts)}</time>
                   <span className={cn("font-semibold", LEVEL_CLASS[entry.level])}>{entry.level}</span>

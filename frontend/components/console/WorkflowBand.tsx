@@ -176,8 +176,44 @@ function pipePath(sx: number, sy: number, tx: number, ty: number) {
   return `M ${sx} ${sy} L ${bx} ${sy} C ${bx + k} ${sy}, ${bx + k} ${ty}, ${bx + 2 * k} ${ty} L ${tx} ${ty}`;
 }
 
+const NODE_H = 44;
+const nodeBox = (node: NodeId) => {
+  const { x, y, kind } = NODES[node];
+  return { x, y, w: kind === "terminal" ? 84 : 112 };
+};
+
+/** Path for a transition the base layout has no edge for. The graph runs agents one after the
+ * other (RAG → SQL → ANALYSIS → WEB), but the layout stacks RAG/SQL/WEB in one column, so these
+ * edges go down a column or back left: route them around the boxes instead of through them. */
+function routedPath(source: NodeId, target: NodeId, sx: number, sy: number, tx: number, ty: number) {
+  const a = nodeBox(source);
+  const b = nodeBox(target);
+  const r = 12;
+  if (Math.abs(a.x - b.x) < 1) {
+    const cx = a.x + a.w / 2;
+    // Next box straight below: a short drop from bottom edge to top edge.
+    if (b.y - (a.y + NODE_H) <= 30) return `M ${cx} ${a.y + NODE_H} L ${cx} ${b.y}`;
+    // A box in between: bracket around the column's right side.
+    const rx = a.x + a.w + 20;
+    return `M ${sx} ${sy} L ${rx - r} ${sy} Q ${rx} ${sy} ${rx} ${sy + r} L ${rx} ${ty - r} Q ${rx} ${ty} ${rx - r} ${ty} L ${b.x + b.w} ${ty}`;
+  }
+  if (b.x < a.x) {
+    // Backwards (ANALYSIS → WEB): drop from the bottom edge, then run left into the target's right side.
+    const cx = a.x + a.w / 2;
+    return `M ${cx} ${a.y + NODE_H} L ${cx} ${ty - r} Q ${cx} ${ty} ${cx - r} ${ty} L ${b.x + b.w} ${ty}`;
+  }
+  if (Math.abs(ty - sy) < 1) {
+    // Same row with boxes in between (ROUTER → ANALYSIS): dip into the corridor under the row.
+    const lane = sy + NODE_H / 2 + 11;
+    return `M ${sx} ${sy} C ${sx + 22} ${sy}, ${sx + 22} ${lane}, ${sx + 44} ${lane} L ${tx - 44} ${lane} C ${tx - 22} ${lane}, ${tx - 22} ${ty}, ${tx} ${ty}`;
+  }
+  return pipePath(sx, sy, tx, ty);
+}
+
 function StepEdge({
   id,
+  source,
+  target,
   sourceX,
   sourceY,
   targetX,
@@ -186,8 +222,7 @@ function StepEdge({
 }: EdgeProps<FlowEdge>) {
   const state = data?.state ?? "idle";
   const path = data?.dynamic
-    ? // Transitions outside the base layout arc below the lane so they do not cross nodes.
-      `M ${sourceX} ${sourceY} C ${sourceX + 70} ${sourceY + 56}, ${targetX - 70} ${targetY + 56}, ${targetX} ${targetY}`
+    ? routedPath(source as NodeId, target as NodeId, sourceX, sourceY, targetX, targetY)
     : pipePath(sourceX, sourceY, targetX, targetY);
 
   const fillRef = useRef<SVGPathElement>(null);

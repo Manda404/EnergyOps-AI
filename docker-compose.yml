@@ -94,6 +94,8 @@ services:
     environment:
       # En Docker, les services se joignent par leur nom compose.
       POSTGRES_HOST: postgres
+      # Port interne au reseau Docker (5433 n'est que le port publie sur l'hote).
+      POSTGRES_PORT: "5432"
       MONGODB_URI: mongodb://mongodb:27017
       REDIS_URL: redis://redis:6379/0
       ELASTICSEARCH_URL: http://elasticsearch:9200
