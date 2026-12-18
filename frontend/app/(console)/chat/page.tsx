@@ -7,7 +7,7 @@ import { WorkflowBand } from "@/components/console/WorkflowBand";
 
 export default function ChatPage() {
   return (
-    <div className="grid h-full xl:grid-cols-[minmax(0,1fr)_330px]">
+    <div className="grid h-full xl:grid-cols-[minmax(0,1fr)_21rem]">
       <main className="flex min-h-0 min-w-0 flex-col gap-3 p-3">
         <WorkflowBand />
         <ChatThread />

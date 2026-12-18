@@ -81,7 +81,7 @@ function Controls() {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="grid h-dvh lg:grid-cols-[250px_minmax(0,1fr)]">
+      <div className="grid h-dvh lg:grid-cols-[16rem_minmax(0,1fr)]">
         <Drawer side="left" label="Session, statut et navigation" className="lg:border-r lg:border-line">
           <SessionCard />
           <StatusPanel />

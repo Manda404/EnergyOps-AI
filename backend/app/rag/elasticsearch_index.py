@@ -245,9 +245,18 @@ class ElasticsearchHybridIndex:
         try:
             from elasticsearch import Elasticsearch
 
-            return bool(Elasticsearch(self.url, **self._client_kwargs(timeout)).ping())
+            client = Elasticsearch(self.url, **self._client_kwargs(timeout))
         except Exception:  # noqa: BLE001
             return False
+        # Two tries: a single JVM GC pause (seconds on a small heap) must not read as "down",
+        # since the UI blocks every question while a service is down.
+        for _ in range(2):
+            try:
+                if client.ping():
+                    return True
+            except Exception:  # noqa: BLE001
+                pass
+        return False
 
     def _client_kwargs(self, timeout: float) -> dict[str, Any]:
         """Connection options shared by the search client and the health ping."""

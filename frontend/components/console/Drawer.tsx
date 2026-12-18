@@ -15,7 +15,7 @@ const BREAKPOINT = {
   lg: {
     backdrop: "lg:hidden",
     close: "lg:hidden",
-    panel: "max-lg:fixed max-lg:inset-y-0 max-lg:z-40 max-lg:w-[min(340px,88vw)] max-lg:shadow-xl max-lg:transition-transform max-lg:duration-200",
+    panel: "max-lg:fixed max-lg:inset-y-0 max-lg:z-40 max-lg:w-[min(21rem,88vw)] max-lg:shadow-xl max-lg:transition-transform max-lg:duration-200",
     left: "max-lg:left-0",
     right: "max-lg:right-0",
     hiddenLeft: "max-lg:-translate-x-full max-lg:invisible",
@@ -24,7 +24,7 @@ const BREAKPOINT = {
   xl: {
     backdrop: "xl:hidden",
     close: "xl:hidden",
-    panel: "max-xl:fixed max-xl:inset-y-0 max-xl:z-40 max-xl:w-[min(340px,88vw)] max-xl:shadow-xl max-xl:transition-transform max-xl:duration-200",
+    panel: "max-xl:fixed max-xl:inset-y-0 max-xl:z-40 max-xl:w-[min(21rem,88vw)] max-xl:shadow-xl max-xl:transition-transform max-xl:duration-200",
     left: "max-xl:left-0",
     right: "max-xl:right-0",
     hiddenLeft: "max-xl:-translate-x-full max-xl:invisible",
