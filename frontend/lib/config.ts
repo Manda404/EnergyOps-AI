@@ -15,14 +15,14 @@ export const NODES: Record<
   NodeId,
   { label: string; note: string; x: number; y: number; kind: "terminal" | "agent" }
 > = {
-  __start__: { label: "START", note: "", x: 0, y: 64, kind: "terminal" },
-  supervisor: { label: "ROUTER", note: "choisit les agents", x: 116, y: 64, kind: "agent" },
-  rag: { label: "RAG", note: "manuels, SOP, codes erreur", x: 290, y: 0, kind: "agent" },
-  sql: { label: "SQL", note: "requêtes PostgreSQL lecture seule", x: 290, y: 64, kind: "agent" },
-  web: { label: "WEB", note: "recherche web externe", x: 290, y: 128, kind: "agent" },
-  analysis: { label: "ANALYSIS", note: "KPI et graphiques", x: 460, y: 64, kind: "agent" },
-  synthesis: { label: "SYNTHÈSE", note: "rédige la réponse", x: 630, y: 64, kind: "agent" },
-  __end__: { label: "END", note: "", x: 800, y: 64, kind: "terminal" },
+  __start__: { label: "START", note: "", x: 0, y: 66, kind: "terminal" },
+  supervisor: { label: "ROUTER", note: "choisit les agents", x: 148, y: 66, kind: "agent" },
+  rag: { label: "RAG", note: "manuels, SOP, codes erreur", x: 324, y: 0, kind: "agent" },
+  sql: { label: "SQL", note: "requêtes PostgreSQL lecture seule", x: 324, y: 66, kind: "agent" },
+  web: { label: "WEB", note: "recherche web externe", x: 324, y: 132, kind: "agent" },
+  analysis: { label: "ANALYSIS", note: "KPI et graphiques", x: 500, y: 66, kind: "agent" },
+  synthesis: { label: "SYNTHÈSE", note: "rédige la réponse", x: 676, y: 66, kind: "agent" },
+  __end__: { label: "END", note: "", x: 852, y: 66, kind: "terminal" },
 };
 
 export const AGENT_ORDER: AgentNodeId[] = ["supervisor", "rag", "sql", "analysis", "web", "synthesis"];

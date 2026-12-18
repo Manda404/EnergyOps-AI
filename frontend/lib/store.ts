@@ -34,9 +34,10 @@ export type Message = {
   path?: NodeId[];
   totalMs?: number;
   error?: string | null;
+  artifacts?: Artifacts;
 };
 
-type Artifacts = { sql?: SqlArtifact; chart?: ChartArtifact; sources: { origin: "rag" | "web"; items: Source[] }[] };
+export type Artifacts = { sql?: SqlArtifact; chart?: ChartArtifact; sources: { origin: "rag" | "web"; items: Source[] }[] };
 type Route = { intent: string; agents: AgentNodeId[]; scores?: Partial<Record<"rag" | "sql" | "web", number>> | null };
 
 type RunSlice = {
@@ -64,6 +65,8 @@ type State = RunSlice & {
   apply: (event: RunEvent) => void;
   replay: (messageId: number) => void;
   setHealth: (health: Health | null) => void;
+  /** Switch the chat to a conversation: `null` + `[]` starts a new one. */
+  openConversation: (id: string | null, messages: Pick<Message, "role" | "content">[]) => void;
 };
 
 const emptyRun = (runId = 0): RunSlice => ({
@@ -125,6 +128,7 @@ export const useRunStore = create<State>()((set, get) => {
           path: s.visited,
           totalMs: totalMs ?? undefined,
           error: failed ? event.message : null,
+          artifacts: s.artifacts,
         },
       ],
       session: {
@@ -230,6 +234,17 @@ export const useRunStore = create<State>()((set, get) => {
     },
 
     apply,
+
+    openConversation(id, history) {
+      if (get().status === "running") return;
+      clearReplay();
+      set({
+        ...emptyRun(++runCounter),
+        conversationId: id,
+        messages: history.map((m) => ({ id: ++messageId, role: m.role, content: m.content })),
+      });
+      log("INFO", id ? `Conversation ${id.slice(0, 8)} rouverte` : "Nouvelle conversation");
+    },
 
     replay(id) {
       const message = get().messages.find((m) => m.id === id);

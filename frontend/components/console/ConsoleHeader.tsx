@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, PanelRight, ShieldCheck } from "lucide-react";
+import { Menu, PanelRight, ShieldCheck, SquarePen } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,8 @@ export function ConsoleHeader() {
   const pathname = usePathname() ?? "";
   const running = useRunStore((s) => s.status === "running");
   const toggle = useDrawers((s) => s.toggle);
+  const hasMessages = useRunStore((s) => s.messages.length > 0);
+  const openConversation = useRunStore((s) => s.openConversation);
   const section = pathname === "/chat" ? "WORKFLOW" : (NAV_ITEMS.find((item) => pathname.startsWith(item.href))?.label ?? "").toUpperCase();
 
   return (
@@ -41,6 +43,12 @@ export function ConsoleHeader() {
           <span aria-hidden className={cn("size-2 rounded-full", running ? "animate-blink-slow bg-run" : "bg-ok")} />
           {running ? "run en cours" : "prêt"}
         </span>
+        {pathname === "/chat" && (
+          <Button variant="outline" size="sm" disabled={running || !hasMessages} onClick={() => openConversation(null, [])}>
+            <SquarePen size={14} aria-hidden />
+            <span className="max-sm:sr-only">Nouvelle conversation</span>
+          </Button>
+        )}
         {pathname === "/chat" && (
           <Button variant="ghost" size="icon" className="xl:hidden" onClick={() => toggle("right")} aria-label="Ouvrir l'activité et les agents">
             <PanelRight size={18} />

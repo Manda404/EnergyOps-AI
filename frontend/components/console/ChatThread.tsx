@@ -11,6 +11,7 @@ import { type Message, useRunStore } from "@/lib/store";
 import type { NodeId } from "@/lib/types";
 import { cn, formatSeconds } from "@/lib/utils";
 
+import { Complements } from "./Complements";
 import { useAsk } from "./useAsk";
 
 const ANSWER_STYLES =
@@ -52,13 +53,17 @@ function AnswerCard({ message }: { message: Message }) {
             </ul>
           </details>
         )}
+        {message.artifacts && <Complements artifacts={message.artifacts} />}
       </div>
-      <PathFooter path={message.path ?? []} totalMs={message.totalMs}>
-        <Button variant="outline" size="sm" disabled={busy || !message.events?.length} onClick={() => replay(message.id)}>
-          <RotateCcw size={14} aria-hidden />
-          Rejouer le routage
-        </Button>
-      </PathFooter>
+      {/* Answers reloaded from history carry no recorded events: nothing to show or replay. */}
+      {message.events?.length ? (
+        <PathFooter path={message.path ?? []} totalMs={message.totalMs}>
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => replay(message.id)}>
+            <RotateCcw size={14} aria-hidden />
+            Rejouer le routage
+          </Button>
+        </PathFooter>
+      ) : null}
     </Card>
   );
 }
