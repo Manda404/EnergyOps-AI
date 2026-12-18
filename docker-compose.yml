@@ -3,6 +3,7 @@ services:
   # Stocke les stations, transactions, ventes carburant, incidents, tickets,
   # interventions et autres donnees structurees interrogees par le SQL Agent.
   postgres:
+    container_name: energyops-postgres
     image: postgres:16
     environment:
       POSTGRES_DB: energyops
@@ -26,6 +27,7 @@ services:
   # Stocke l'historique des conversations, messages assistant/utilisateur
   # et feedbacks lorsque MongoDB est disponible.
   mongodb:
+    container_name: energyops-mongodb
     image: mongo:7
     ports:
       - "27017:27017"
@@ -45,6 +47,7 @@ services:
   # derniers appels, routes agents, erreurs et latence.
   # LangSmith reste l'outil de tracing detaille des agents/LLM.
   redis:
+    container_name: energyops-redis
     image: redis:7-alpine
     ports:
       - "6379:6379"
@@ -61,6 +64,7 @@ services:
   # Elasticsearch gere a la fois le BM25 sparse et la recherche dense vectorielle
   # pour les chunks PDF/TXT du RAG.
   elasticsearch:
+    container_name: energyops-elasticsearch
     image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
     environment:
       # Mode local mono-noeud pour simplifier la demo et le developpement.
@@ -87,6 +91,7 @@ services:
   # Orchestre LangGraph, les agents RAG/SQL/Analysis/Web, le Text-to-SQL,
   # le retrieval Elasticsearch, MongoDB, Redis et LangSmith.
   backend:
+    container_name: energyops-api
     build:
       context: .
       dockerfile: docker/backend.Dockerfile
@@ -119,6 +124,7 @@ services:
   # Permet de chatter avec les agents, uploader des documents et consulter
   # les indicateurs runtime exposes par le backend.
   frontend:
+    container_name: energyops-web
     build:
       context: .
       dockerfile: docker/frontend.Dockerfile
@@ -137,3 +143,8 @@ volumes:
   mongo_data:
   redis_data:
   elasticsearch_data:
+
+networks:
+  # Reseau partage par tous les services (nom fixe au lieu de energyops-ai_default).
+  default:
+    name: energyops-network
