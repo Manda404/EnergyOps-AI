@@ -1,12 +1,14 @@
 """FastAPI application bootstrap for EnergyOps-AI."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.app.api.audio import audio_router
 from backend.app.api.routes import router
 from backend.app.core.settings import get_settings
-from backend.app.observability.langsmith import configure_langsmith
+from backend.app.observability.langsmith import configure_langsmith, flush_traces
 from backend.app.observability.logging import configure_logging, get_logger
 
 settings = get_settings()
@@ -15,7 +17,15 @@ configure_langsmith(settings)
 logger = get_logger(component="api")
 logger.info("EnergyOps-AI backend starting", environment=settings.app_env)
 
-app = FastAPI(title=settings.app_name, version="0.1.0")
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Flush queued LangSmith traces on shutdown, so the last requests are not lost."""
+    yield
+    flush_traces()
+
+
+app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,

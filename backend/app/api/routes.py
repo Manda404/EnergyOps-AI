@@ -21,6 +21,7 @@ from backend.app.api.dependencies import (
 )
 from backend.app.core.settings import Settings, get_settings
 from backend.app.database.session import ping_database
+from backend.app.observability.langsmith import LangSmithObservability
 from backend.app.observability.logging import get_logger
 from backend.app.rag.vector_store import HybridRAGRetriever
 from backend.app.schemas.chat import ChatRequest, ChatResponse, FeedbackRequest
@@ -57,6 +58,8 @@ def health(
         "database": database,
         "elasticsearch": elasticsearch,
         "langgraph": langgraph,
+        # Reported, not a health check: tracing being off never blocks the app.
+        "langsmith": LangSmithObservability(get_settings()).status,
     }
 
 

@@ -132,6 +132,11 @@ class Settings(BaseSettings):
     langsmith_project: str = "EnergyOps-AI"
     langsmith_endpoint: str = "https://api.smith.langchain.com"
     langsmith_tags: list[str] = Field(default_factory=lambda: ["local", "energyops-ai"])
+    # Production controls, exported to the LangSmith SDK under the same env names.
+    langsmith_workspace_id: str | None = None
+    langsmith_tracing_sampling_rate: float | None = Field(default=None, ge=0, le=1)
+    langsmith_hide_inputs: bool = False
+    langsmith_hide_outputs: bool = False
 
     vector_index_path: Path = Path("data/vector_store/faiss.index")
     vector_metadata_path: Path = Path("data/vector_store/metadata.json")

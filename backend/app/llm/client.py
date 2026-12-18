@@ -6,8 +6,36 @@ from typing import Any
 import requests
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableLambda
+from langsmith import traceable
+from langsmith.run_helpers import get_current_run_tree
 
 from backend.app.core.settings import Settings
+
+
+def _chat_inputs(inputs: dict[str, Any]) -> dict[str, Any]:
+    """Show a raw HTTP call in LangSmith as chat messages, never with the client or its keys."""
+    return {
+        "messages": [
+            {"role": "system", "content": inputs.get("system", "")},
+            {"role": "user", "content": inputs.get("user", "")},
+        ]
+    }
+
+
+def _record_llm_run(model: str, input_tokens: int | None = None, output_tokens: int | None = None):
+    """Attach model name and token usage to the current LangSmith llm run (no-op when untraced)."""
+    run = get_current_run_tree()
+    if run is None:
+        return
+    run.add_metadata({"ls_model_name": model})
+    if input_tokens is not None and output_tokens is not None:
+        run.set(
+            usage_metadata={
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
+                "total_tokens": input_tokens + output_tokens,
+            }
+        )
 
 
 class LLMClient:
@@ -111,6 +139,14 @@ class LLMClient:
         user = "\n".join(user_parts) if user_parts else str(prompt_value)
         return self.chat(system, user) or ""
 
+    # Raw HTTP providers are not seen by LangChain's tracer: trace them as llm runs so they nest
+    # under the agent node with model and token usage. Groq via LangChain is already traced.
+    @traceable(
+        run_type="llm",
+        name="anthropic.messages",
+        metadata={"ls_provider": "anthropic"},
+        process_inputs=_chat_inputs,
+    )
     def _chat_anthropic(self, system: str, user: str) -> str | None:
         key = self.settings.anthropic_api_key
         if not key:
@@ -128,8 +164,13 @@ class LLMClient:
             allow_redirects=False,
         )
         response.raise_for_status()
+        data = response.json()
+        usage = data.get("usage") or {}
+        _record_llm_run(
+            self.settings.llm_model, usage.get("input_tokens"), usage.get("output_tokens")
+        )
         return "\n".join(
-            part["text"] for part in response.json()["content"] if part["type"] == "text"
+            part["text"] for part in data["content"] if part["type"] == "text"
         ).strip() or None
 
     def _chat_groq_langchain(
@@ -161,6 +202,12 @@ class LLMClient:
         content = response.content
         return content if isinstance(content, str) else str(content)
 
+    @traceable(
+        run_type="llm",
+        name="groq.chat.completions",
+        metadata={"ls_provider": "groq"},
+        process_inputs=_chat_inputs,
+    )
     def _chat_groq_http(
         self,
         system: str,
@@ -192,8 +239,18 @@ class LLMClient:
         )
         response.raise_for_status()
         data = response.json()
+        usage = data.get("usage") or {}
+        _record_llm_run(
+            self.settings.llm_model, usage.get("prompt_tokens"), usage.get("completion_tokens")
+        )
         return data["choices"][0]["message"]["content"]
 
+    @traceable(
+        run_type="llm",
+        name="huggingface.inference",
+        metadata={"ls_provider": "huggingface"},
+        process_inputs=_chat_inputs,
+    )
     def _chat_huggingface(self, system: str, user: str) -> str | None:
         """Call the Hugging Face inference endpoint for simple text generation."""
         api_key = self.settings.huggingface_api_key
@@ -206,6 +263,7 @@ class LLMClient:
             timeout=self.settings.llm_timeout_seconds,
         )
         response.raise_for_status()
+        _record_llm_run(self.settings.model_question_answering)
         data = response.json()
         if isinstance(data, list) and data and isinstance(data[0], dict):
             return data[0].get("generated_text")
