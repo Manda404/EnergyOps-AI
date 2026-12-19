@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 .PHONY: help run stop build status logs images docker-up docker-stop \
         install run-backend run-frontend run-frontend-mock test lint clean \
-        seed index-docs smoke-chat evaluate
+        seed demo-clock index-docs smoke-chat evaluate
 
 ##@ Docker (toute l'application dans des conteneurs)
 
@@ -56,8 +56,12 @@ clean: ## Supprime les caches locaux (pytest, ruff, __pycache__, build Next)
 
 ##@ Données et évaluation
 
-seed: ## Génère les données synthétiques (stations, incidents, paiements…)
+seed: ## Régénère les données de démo datées d'aujourd'hui et les charge dans PostgreSQL
 	.venv/bin/python scripts/generate_synthetic_data.py
+	.venv/bin/python scripts/load_postgres.py
+
+demo-clock: ## Garde les données de démo à l'heure pendant une démo (Ctrl+C pour arrêter)
+	.venv/bin/python scripts/refresh_demo_clock.py --every 60
 
 index-docs: ## Indexe les documents d'exemple dans Elasticsearch (RAG)
 	.venv/bin/python scripts/index_sample_docs.py
