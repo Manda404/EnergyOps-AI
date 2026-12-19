@@ -1,11 +1,12 @@
 "use client";
 
-import { RotateCcw } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Streamdown } from "streamdown";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { apiPost } from "@/lib/api";
 import { CAPABILITIES, QUICK_PROMPTS, nodeLabel } from "@/lib/config";
 import { type Message, useRunStore } from "@/lib/store";
 import type { NodeId } from "@/lib/types";
@@ -29,7 +30,7 @@ function PathFooter({ path, totalMs, children }: { path: NodeId[]; totalMs?: num
   );
 }
 
-function AnswerCard({ message }: { message: Message }) {
+function AnswerCard({ message, position }: { message: Message; position: number }) {
   const replay = useRunStore((s) => s.replay);
   const busy = useRunStore((s) => s.status === "running");
   const warnings = (message.events ?? []).flatMap((event) => (event.type === "warn" ? [event.message] : []));
@@ -54,6 +55,7 @@ function AnswerCard({ message }: { message: Message }) {
           </details>
         )}
         {message.artifacts && <Complements artifacts={message.artifacts} />}
+        {!message.error && <ResolvedFeedback position={position} />}
       </div>
       {/* Answers reloaded from history carry no recorded events: nothing to show or replay. */}
       {message.events?.length ? (
@@ -65,6 +67,42 @@ function AnswerCard({ message }: { message: Message }) {
         </PathFooter>
       ) : null}
     </Card>
+  );
+}
+
+type Rating = "positive" | "negative";
+
+/** US-07: the operator says whether the answer solved the issue; it feeds the resolution rate. */
+function ResolvedFeedback({ position }: { position: number }) {
+  const conversationId = useRunStore((s) => s.conversationId);
+  const [rating, setRating] = useState<Rating | null>(null);
+  const [failed, setFailed] = useState(false);
+  if (!conversationId) return null;
+
+  async function rate(value: Rating) {
+    setFailed(false);
+    try {
+      // The answer's position is stable whether the conversation is live or reopened from history.
+      await apiPost("/api/v1/feedback", { conversation_id: conversationId, message_id: String(position), rating: value });
+      setRating(value);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  return (
+    <div className="mt-2 flex items-center gap-2 text-sm text-muted">
+      <span>Problème résolu ?</span>
+      <Button variant={rating === "positive" ? "default" : "outline"} size="sm" aria-pressed={rating === "positive"} onClick={() => rate("positive")}>
+        <ThumbsUp size={14} aria-hidden />
+        Oui
+      </Button>
+      <Button variant={rating === "negative" ? "default" : "outline"} size="sm" aria-pressed={rating === "negative"} onClick={() => rate("negative")}>
+        <ThumbsDown size={14} aria-hidden />
+        Non
+      </Button>
+      {failed && <span role="alert" className="text-ko-text">Envoi impossible, réessayez.</span>}
+    </div>
   );
 }
 
@@ -148,13 +186,13 @@ export function ChatThread() {
         <EmptyState />
       ) : (
         <div className="flex flex-col gap-3 py-3">
-          {messages.map((message) =>
+          {messages.map((message, index) =>
             message.role === "user" ? (
               <p key={message.id} className={cn("max-w-[80%] self-end rounded-lg bg-primary-light px-4 py-2.5 text-[15px] text-primary-dark")}>
                 {message.content}
               </p>
             ) : (
-              <AnswerCard key={message.id} message={message} />
+              <AnswerCard key={message.id} message={message} position={index} />
             ),
           )}
           {live && <LiveAnswer />}

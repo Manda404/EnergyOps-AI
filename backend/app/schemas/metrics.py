@@ -10,4 +10,7 @@ class MetricsResponse(BaseModel):
     errors: int
     agent_routes: dict[str, int]
     avg_latency_ms: float = 0
+    resolved: int = 0
+    unresolved: int = 0
+    resolution_rate: float | None = None
     recent_events: list[dict] = Field(default_factory=list)

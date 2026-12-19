@@ -266,6 +266,12 @@ def feedback(
 
 
 @router.get("/api/v1/metrics", response_model=MetricsResponse)
-def metrics(metrics_service: MetricsService = Depends(get_metrics_service)) -> MetricsResponse:
-    """Return request, error and routing metrics."""
-    return MetricsResponse(**metrics_service.snapshot())
+def metrics(
+    metrics_service: MetricsService = Depends(get_metrics_service),
+    conversations: ConversationService = Depends(get_conversation_service),
+) -> MetricsResponse:
+    """Return request, error and routing metrics, plus the share of answers rated resolved."""
+    stats = conversations.feedback_stats()
+    rated = stats["resolved"] + stats["unresolved"]
+    rate = round(100 * stats["resolved"] / rated, 1) if rated else None
+    return MetricsResponse(**metrics_service.snapshot(), **stats, resolution_rate=rate)

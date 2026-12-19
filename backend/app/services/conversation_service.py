@@ -78,3 +78,21 @@ class ConversationService:
         self._memory.setdefault(conversation_id, []).append(
             {"role": "feedback", "content": "", "metadata": feedback}
         )
+
+    def feedback_stats(self) -> dict[str, int]:
+        """Count answers rated resolved or not; a later rating of the same answer wins."""
+        if self._client:
+            docs = self._client[self.settings.mongodb_db]["conversations"].find(
+                {"feedback": {"$exists": True}}, {"_id": 0, "conversation_id": 1, "feedback": 1}
+            )
+            entries = [(doc["conversation_id"], item) for doc in docs for item in doc["feedback"]]
+        else:
+            entries = [
+                (conversation_id, message["metadata"])
+                for conversation_id, messages in self._memory.items()
+                for message in messages
+                if message.get("role") == "feedback"
+            ]
+        latest = {(cid, item.get("message_id")): item["rating"] for cid, item in entries}
+        resolved = sum(rating == "positive" for rating in latest.values())
+        return {"resolved": resolved, "unresolved": len(latest) - resolved}

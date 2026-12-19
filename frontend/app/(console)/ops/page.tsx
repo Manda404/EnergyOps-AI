@@ -1,22 +1,29 @@
 "use client";
 
 import { Play } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { DataTable } from "@/components/console/DataTable";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { apiPost } from "@/lib/api";
+import { apiGet, apiPost } from "@/lib/api";
 import { toChartRows } from "@/lib/chart";
 import type { ChatResponse } from "@/lib/types";
 
 const QUESTION = "Compare le taux de refus Visa et Mastercard.";
 
+type Metrics = { requests: number; errors: number; resolved: number; unresolved: number; resolution_rate: number | null };
+
 export default function OpsPage() {
   const [result, setResult] = useState<ChatResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [usage, setUsage] = useState<Metrics | null>(null);
+
+  useEffect(() => {
+    apiGet<Metrics>("/api/v1/metrics").then(setUsage, () => setUsage(null));
+  }, []);
 
   // Runs the full agent graph (and the LLM), so it starts on demand rather than on every visit.
   async function run() {
@@ -39,8 +46,30 @@ export default function OpsPage() {
     ["Lignes analysées", result ? String(rows.length) : "—"],
   ];
 
+  const rated = usage ? usage.resolved + usage.unresolved : 0;
+  const resolution = [
+    ["Requêtes traitées", usage ? String(usage.requests) : "—"],
+    ["Réponses évaluées", usage ? String(rated) : "—"],
+    ["Résolues par EnergyOps-AI", usage ? String(usage.resolved) : "—"],
+    ["Taux de résolution", usage?.resolution_rate != null ? `${usage.resolution_rate.toLocaleString("fr-FR")} %` : "—"],
+  ];
+
   return (
     <main className="space-y-3 p-3">
+      <section aria-labelledby="resolution-title">
+        <h2 id="resolution-title" className="mb-2 font-mono text-xs font-semibold tracking-wider text-primary">
+          RÉSOLUTION DES REQUÊTES
+        </h2>
+        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {resolution.map(([label, value]) => (
+            <Card key={label} className="px-4 py-3">
+              <dt className="text-xs text-muted">{label}</dt>
+              <dd className="font-mono text-2xl font-semibold">{value}</dd>
+            </Card>
+          ))}
+        </dl>
+        <p className="mt-1 text-xs text-muted">Une réponse compte comme résolue quand l&apos;opérateur clique « Oui » sous « Problème résolu ? ».</p>
+      </section>
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm">
