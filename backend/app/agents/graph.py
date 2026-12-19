@@ -1,5 +1,7 @@
 """LangGraph orchestration for the EnergyOps-AI multi-agent workflow."""
 
+import json
+
 from langgraph.graph import END, StateGraph
 from sqlalchemy.engine import Engine
 
@@ -156,9 +158,16 @@ class EnergyOpsGraph:
         if state.get("rag_answer"):
             parts.append(f"Documentation:\n{state['rag_answer']}")
         if state.get("sql_results"):
-            parts.append(f"Données SQL: {len(state['sql_results'])} ligne(s) retournée(s).")
+            rows = state["sql_results"]
+            parts.append(
+                f"Données SQL ({len(rows)} ligne(s), requête : {state.get('sql_query')}):\n"
+                f"{_rows_json(rows)}"
+            )
         if state.get("analysis_results"):
-            parts.append(f"Analyse: {state['analysis_results'].get('summary')}")
+            analysis = state["analysis_results"]
+            parts.append(
+                f"Analyse: {analysis.get('summary')}\n{_rows_json(analysis.get('rows') or [])}"
+            )
         if state.get("web_results"):
             parts.append(f"Recherche web: {state['web_results'].get('summary')}")
         if not parts:
@@ -221,3 +230,13 @@ class EnergyOpsGraph:
     def _next_after_analysis(self, state: AgentState) -> str:
         """Choose whether to run web search after analysis."""
         return "web" if "web" in state.get("selected_agents", []) else "synthesis"
+
+
+SYNTHESIS_MAX_ROWS = 20
+
+
+def _rows_json(rows: list[dict]) -> str:
+    """Serialize result rows for the synthesis prompt, capped to keep the prompt small."""
+    shown = json.dumps(rows[:SYNTHESIS_MAX_ROWS], ensure_ascii=False, default=str)
+    hidden = len(rows) - SYNTHESIS_MAX_ROWS
+    return shown + (f"\n(+{hidden} ligne(s) non montrée(s))" if hidden > 0 else "")

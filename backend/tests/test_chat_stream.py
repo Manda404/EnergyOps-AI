@@ -169,3 +169,22 @@ def test_stream_endpoint_sends_sse_and_persists_the_conversation(monkeypatch):
     assert events[-1]["type"] == "done"
     assert [m[1] for m in recorder.messages] == ["user", "assistant"]
     assert recorder.completions[0]["selected_agents"] == ["rag", "sql"]
+
+
+def test_synthesis_receives_sql_rows_not_only_their_count():
+    """The synthesis LLM must see the SQL rows, or it cannot answer status questions."""
+    from datetime import datetime
+    from unittest.mock import MagicMock
+
+    from backend.app.agents.graph import EnergyOpsGraph
+
+    graph = EnergyOpsGraph.__new__(EnergyOpsGraph)
+    graph.settings = MagicMock(llm_synthesis_enabled=True)
+    graph.llm_client = MagicMock()
+    graph.llm_client.chat.return_value = "ok"
+    rows = [{"station_id": 4005, "status": "declined", "at": datetime(2026, 8, 30)}] * 25
+    graph._synthesis({"user_query": "q", "sql_query": "SELECT 1", "sql_results": rows})
+
+    prompt = graph.llm_client.chat.call_args.args[1]
+    assert '"status": "declined"' in prompt and "SELECT 1" in prompt
+    assert "(+5 ligne(s) non montrée(s))" in prompt
