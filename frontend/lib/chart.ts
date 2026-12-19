@@ -18,7 +18,13 @@ export function toChartRows(artifact?: ChartArtifact | null): { name: string; va
     const name = String(row[nameKey]);
     grouped.set(name, (grouped.get(name) ?? 0) + value);
   }
-  return Array.from(grouped, ([name, value]) => ({ name, value }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 10);
+  const points = Array.from(grouped, ([name, value]) => ({ name, value }));
+  // A trend keeps its time order and every point; a ranking keeps the top 10.
+  if (artifact?.chart?.type === "line") return points.map((p) => ({ ...p, name: toHour(p.name) }));
+  return points.sort((a, b) => b.value - a.value).slice(0, 10);
+}
+
+/** "2026-12-19T03:00:00" → "03:00"; any other label is kept as is. */
+function toHour(label: string): string {
+  return /T\d{2}:\d{2}/.test(label) ? label.slice(11, 16) : label;
 }

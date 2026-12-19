@@ -6,6 +6,8 @@ import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
+PAYMENT_SCHEMES = ("Visa", "Mastercard", "Amex", "Fleet Card", "GR Card")
+
 
 class AnalysisService:
     """Run approved operational analyses against PostgreSQL."""
@@ -14,19 +16,22 @@ class AnalysisService:
         """Store the SQLAlchemy engine used by analytical queries."""
         self.engine = engine
 
-    def transaction_volume_by_hour(self) -> dict[str, Any]:
-        """Return transaction volume over the last 24 hours."""
+    def transaction_volume_by_hour(self, payment_scheme: str | None = None) -> dict[str, Any]:
+        """Return hourly transaction volume over the last 24 hours, optionally for one scheme."""
         query = """
         SELECT date_trunc('hour', timestamp) AS hour, COUNT(*) AS transactions
         FROM transactions
         WHERE timestamp >= NOW() - INTERVAL '24 hours'
+          AND (CAST(:scheme AS text) IS NULL OR payment_scheme = :scheme)
         GROUP BY 1
         ORDER BY 1
         """
+        scope = f" ({payment_scheme})" if payment_scheme else ""
         return self._frame_result(
             query,
-            "Transaction volume over the last 24 hours.",
+            f"Transaction volume{scope} over the last 24 hours.",
             chart={"type": "line", "x": "hour", "y": "transactions"},
+            params={"scheme": payment_scheme},
         )
 
     def decline_rate_by_scheme(self) -> dict[str, Any]:
@@ -187,6 +192,7 @@ class AnalysisService:
     def run_for_question(self, question: str) -> dict[str, Any]:
         """Select the best controlled analysis for the user question."""
         q = question.lower()
+        scheme = next((name for name in PAYMENT_SCHEMES if name.lower() in q), None)
         if "incident" in q and ("station" in q or "site" in q):
             return self.incidents_by_station()
         if "incident" in q and ("catégorie" in q or "categorie" in q or "severity" in q):
@@ -203,17 +209,18 @@ class AnalysisService:
             return self.decline_rate_by_scheme()
         if "hausse" in q or "anormale" in q or "erreur" in q:
             return self.error_spikes()
-        return self.transaction_volume_by_hour()
+        return self.transaction_volume_by_hour(scheme)
 
     def _frame_result(
         self,
         query: str,
         summary: str,
         chart: dict[str, str] | None = None,
+        params: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Execute an analysis SQL query and format rows, columns and chart metadata."""
         with self.engine.connect() as conn:
-            rows = [dict(row._mapping) for row in conn.execute(text(query)).fetchall()]
+            rows = [dict(row._mapping) for row in conn.execute(text(query), params or {})]
         frame = pd.DataFrame(rows)
         return {
             "summary": summary,

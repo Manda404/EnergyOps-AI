@@ -1,7 +1,7 @@
 "use client";
 
 import { ExternalLink, FileText } from "lucide-react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { toChartRows } from "@/lib/chart";
 import type { Artifacts } from "@/lib/store";
@@ -17,7 +17,20 @@ export function Complements({ artifacts }: { artifacts: Artifacts }) {
       {chartRows.length > 0 && (
         <figure>
           <figcaption className="mb-1 text-sm font-medium text-text">{artifacts.chart?.summary ?? "Résultat de l'analyse"}</figcaption>
-          {/* Horizontal bars: station names stay readable on the axis. */}
+          {artifacts.chart?.chart?.type === "line" ? (
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartRows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+                  <CartesianGrid vertical={false} stroke="var(--color-grid)" />
+                  <XAxis dataKey="name" tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={{ stroke: "var(--color-line)" }} tickLine={false} minTickGap={16} />
+                  <YAxis width={40} tick={{ fill: "var(--color-muted)", fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
+                  <Tooltip contentStyle={{ fontSize: 12, borderColor: "var(--color-line)" }} />
+                  <Line dataKey="value" name="valeur" stroke="var(--color-primary)" strokeWidth={2} dot={false} isAnimationActive={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+          /* Horizontal bars: station names stay readable on the axis. */
           <div style={{ height: chartRows.length * 40 + 24 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartRows} layout="vertical" margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
@@ -29,6 +42,7 @@ export function Complements({ artifacts }: { artifacts: Artifacts }) {
               </BarChart>
             </ResponsiveContainer>
           </div>
+          )}
         </figure>
       )}
 
