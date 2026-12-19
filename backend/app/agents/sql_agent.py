@@ -106,6 +106,10 @@ class SQLAgent:
 
         chain = prompt | model | StrOutputParser()
         raw = chain.invoke({"schema_context": SQL_SCHEMA_CONTEXT, **values})
+        if not raw.strip():
+            raise SQLGenerationError(
+                "The LLM returned no response: check the provider API key and LLM_PROVIDER."
+            )
         sql = extract_sql_from_text(raw) or raw.strip().rstrip(";")
         if not sql:
             raise SQLGenerationError("The LLM did not return a SQL statement.")

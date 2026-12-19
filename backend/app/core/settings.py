@@ -159,7 +159,7 @@ class Settings(BaseSettings):
     llm_router_enabled: bool = False
     llm_synthesis_enabled: bool = False
     llm_timeout_seconds: int = 30
-    llm_model: str = "llama-3.3-70b-versatile"
+    llm_model: str = "openai/gpt-oss-120b"
     model_question_answering: str = "Qwen/Qwen2.5-7B-Instruct"
     model_reasoning: str = "deepseek-ai/DeepSeek-V4-Pro"
     model_embedding: str = Field(
