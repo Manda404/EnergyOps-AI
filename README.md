@@ -60,10 +60,17 @@ la reponse.
 
 ## Apercu Frontend
 
-L'interface met en avant le chat multi-agent, les actions d'ingestion, l'etat des services et les
-informations complementaires retournees par les agents.
+La console montre le workflow LangGraph en direct (START, ROUTER, agents choisis, SYNTHESE,
+END), le journal d'activite, l'etat de chaque agent et des services, et les statistiques de la
+session.
 
-![Interface dashboard EnergyOps-AI](docs/images/arch.png)
+![Console EnergyOps-AI : accueil et workflow multi-agent](docs/images/console-accueil.png)
+
+Apres une question, le chemin suivi s'allume avec la duree de chaque etape. La reponse affiche
+ses sources documentaires avec leur score, les agents ignores sont grises, et l'operateur peut
+indiquer si le probleme est resolu.
+
+![Console EnergyOps-AI : reponse RAG avec sources et routage](docs/images/console-reponse.png)
 
 ## Alignement EnergyOps-AI
 
